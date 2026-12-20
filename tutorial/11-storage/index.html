@@ -96,7 +96,7 @@ set savedCart(lines) {
       <p lang="ja"><code>&lt;wcs-fetch&gt;</code>の後にタグを加えます。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">index.html — &lt;body&gt;</span><span class="tag"><span lang="en">new</span><span lang="ja">追加</span></span></div>
-        <pre><code class="language-html" data-excerpt="shop/index.html">&lt;wcs-storage key="little-roastery-cart"
+        <pre><code class="language-html" data-excerpt="shop/index.html">&lt;wcs-storage storage-key="little-roastery-cart"
   data-wcs="value#init=element: savedCart"&gt;&lt;/wcs-storage&gt;</code></pre>
       </div>
     </section>
@@ -105,8 +105,8 @@ set savedCart(lines) {
       <h2><span lang="en">How it works</span><span lang="ja">しくみ</span></h2>
 
       <h3><span lang="en">An input whose value lives in <code>localStorage</code></span><span lang="ja">値が<code>localStorage</code>にある入力</span></h3>
-      <p lang="en"><code>&lt;wcs-storage&gt;</code> has one property that works both ways, <code>value</code>, like <code>value:</code> on an <code>&lt;input&gt;</code>. When the tag appears, it reads its <code>key</code> and announces what it found; when <code>value</code> is assigned, it saves it (as JSON). When another tab or frame of the same site saves the key, the new value arrives on its own &mdash; that is the browser's <code>storage</code> event, and it is why the two demos above follow each other.</p>
-      <p lang="ja"><code>&lt;wcs-storage&gt;</code>には両方向に働くプロパティ<code>value</code>が1つあり、<code>&lt;input&gt;</code>の<code>value:</code>と同じように振る舞います。タグが現れると<code>key</code>を読んで見つけたものを知らせ、<code>value</code>に代入されると(JSONとして)保存します。同じサイトの別のタブやフレームがそのキーに保存すると、新しい値がひとりでに届きます。ブラウザの<code>storage</code>イベントで、上の2つのデモが互いに追従するのはそのためです。</p>
+      <p lang="en"><code>&lt;wcs-storage&gt;</code> has one property that works both ways, <code>value</code>, like <code>value:</code> on an <code>&lt;input&gt;</code>. When the tag appears, it reads its <code>storage-key</code> and announces what it found; when <code>value</code> is assigned, it saves it (as JSON). When another tab or frame of the same site saves the key, the new value arrives on its own &mdash; that is the browser's <code>storage</code> event, and it is why the two demos above follow each other.</p>
+      <p lang="ja"><code>&lt;wcs-storage&gt;</code>には両方向に働くプロパティ<code>value</code>が1つあり、<code>&lt;input&gt;</code>の<code>value:</code>と同じように振る舞います。タグが現れると<code>storage-key</code>を読んで見つけたものを知らせ、<code>value</code>に代入されると(JSONとして)保存します。同じサイトの別のタブやフレームがそのキーに保存すると、新しい値がひとりでに届きます。ブラウザの<code>storage</code>イベントで、上の2つのデモが互いに追従するのはそのためです。</p>
 
       <h3><span lang="en">Bind what to save, not the cart</span><span lang="ja">カートではなく、保存するものをバインドする</span></h3>
       <p lang="en">A binding is re-applied when <em>its own path</em> is assigned. <code>this.cart = this.cart.concat(…)</code> assigns <code>cart</code>, but <code>this[`cart.${index}.quantity`] += 1</code> assigns a path <em>under</em> it, and a binding on <code>cart</code> never hears about that &mdash; bound to <code>cart</code>, the storage would miss every change of quantity. So the tag is bound to <code>savedCart</code>, a getter that reads each line's id and quantity by path, the way <code>itemCount</code> reads every quantity in step 5. Any change to any line re-evaluates it, the new array goes to <code>value</code>, and the tag saves it. The setter is the way back: a stored cart that arrives &mdash; at load, or from another tab &mdash; becomes <code>cart</code>.</p>
@@ -120,8 +120,8 @@ set savedCart(lines) {
 
       <div class="try">
         <span class="callout-label"><span lang="en">Try it</span><span lang="ja">やってみよう</span></span>
-        <p lang="en">Keep the chosen category for this tab. Add <code>get savedCategory() { return this.category; }</code> and <code>set savedCategory(value) { if (value) this.category = value; }</code> to the state, and <code>&lt;wcs-storage key="little-roastery-category" type="session" data-wcs="value#init=element: savedCategory"&gt;&lt;/wcs-storage&gt;</code> to the body. Pick Tea and reload: Tea is still picked. <code>type="session"</code> uses <code>sessionStorage</code>, which each tab keeps for itself.</p>
-        <p lang="ja">選んだカテゴリをこのタブの間だけ残してみましょう。stateに<code>get savedCategory() { return this.category; }</code>と<code>set savedCategory(value) { if (value) this.category = value; }</code>を、bodyに<code>&lt;wcs-storage key="little-roastery-category" type="session" data-wcs="value#init=element: savedCategory"&gt;&lt;/wcs-storage&gt;</code>を加えます。Teaを選んで再読み込みしても、Teaが選ばれたままです。<code>type="session"</code>は<code>sessionStorage</code>を使い、タブごとに別々に保たれます。</p>
+        <p lang="en">Keep the chosen category for this tab. Add <code>get savedCategory() { return this.category; }</code> and <code>set savedCategory(value) { if (value) this.category = value; }</code> to the state, and <code>&lt;wcs-storage storage-key="little-roastery-category" type="session" data-wcs="value#init=element: savedCategory"&gt;&lt;/wcs-storage&gt;</code> to the body. Pick Tea and reload: Tea is still picked. <code>type="session"</code> uses <code>sessionStorage</code>, which each tab keeps for itself.</p>
+        <p lang="ja">選んだカテゴリをこのタブの間だけ残してみましょう。stateに<code>get savedCategory() { return this.category; }</code>と<code>set savedCategory(value) { if (value) this.category = value; }</code>を、bodyに<code>&lt;wcs-storage storage-key="little-roastery-category" type="session" data-wcs="value#init=element: savedCategory"&gt;&lt;/wcs-storage&gt;</code>を加えます。Teaを選んで再読み込みしても、Teaが選ばれたままです。<code>type="session"</code>は<code>sessionStorage</code>を使い、タブごとに別々に保たれます。</p>
       </div>
     </section>
 
@@ -260,7 +260,7 @@ set savedCart(lines) {
 
 &lt;wcs-fetch url="https://wcstack.github.io/tutorial/data/products.json"
   data-wcs="value: catalog; loading: loading; error: loadError; trigger: reload"&gt;&lt;/wcs-fetch&gt;
-&lt;wcs-storage key="little-roastery-cart"
+&lt;wcs-storage storage-key="little-roastery-cart"
   data-wcs="value#init=element: savedCart"&gt;&lt;/wcs-storage&gt;
 
 &lt;header class="shop-header"&gt;
