@@ -8,10 +8,10 @@ no build step, no npm install. All links below are pinned to v4.35.0.
 
 ## Entry guide
 
-- [wcstack](https://raw.githubusercontent.com/wcstack/wcstack/v4.35.0/packages/wcstack/README.md): wcstack SPA-core bundle: reactive state, router, fetch, storage and autoloader as one script tag with one SRI hash. Also the entry point for the wcstack ecosystem - run `npm view wcstack readme` for the full authoring guide.
+- [wcstack](https://raw.githubusercontent.com/wcstack/wcstack/v4.35.0/packages/wcstack/README.md): wcstack SPA-core bundle: reactive state, router, fetch, storage and autoloader as one script tag with one SRI hash. Also the entry point for the wcstack ecosystem - its README is the full authoring guide: https://cdn.jsdelivr.net/npm/wcstack/README.md
 
-The unscoped `wcstack` package is documentation-only: read it with
-`npm view wcstack readme`; load or install the individual `@wcstack/*` packages an app uses.
+The unscoped `wcstack` package's README (above) is the authoring guide, and `wcstack/auto` loads the SPA core
+(state, router, fetch, storage, autoloader) in one tag; load or install the individual `@wcstack/*` packages for the rest.
 
 ## Core
 

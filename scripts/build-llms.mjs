@@ -59,8 +59,8 @@ no build step, no npm install. All links below are pinned to ${tag}.
 
 ${ENTRY.filter((d) => pkgs.has(d)).map(pkgLine).join("\n")}
 
-The unscoped \`wcstack\` package is documentation-only: read it with
-\`npm view wcstack readme\`; load or install the individual \`@wcstack/*\` packages an app uses.
+The unscoped \`wcstack\` package's README (above) is the authoring guide, and \`wcstack/auto\` loads the SPA core
+(state, router, fetch, storage, autoloader) in one tag; load or install the individual \`@wcstack/*\` packages for the rest.
 
 ## Core
 
