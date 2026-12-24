@@ -1,9 +1,9 @@
 # wcstack — complete authoring guide for LLMs
 
-> Everything needed to generate correct wcstack (v4.36.0) apps: workflow, exact data-wcs
+> Everything needed to generate correct wcstack (v4.37.0) apps: workflow, exact data-wcs
 > syntax, the full wcs-* I/O node catalog with source-verified timing notes, and the
 > silent failures with each area's pitfalls. Generated from the wcstack-app skill (github.com/wcstack/wcstack-skill),
-> whose content is verified against the wcstack monorepo at v4.36.0.
+> whose content is verified against the wcstack monorepo at v4.37.0.
 
 Note: the guide below refers to eleven reference files (references/state-binding.md,
 router-and-scaffold.md, io-node-catalog.md, islands.md, forms.md, long-lists.md, device-apis.md,
@@ -19,7 +19,7 @@ IN THIS FILE after the main guide — no external fetches are needed.
 
 wcstack is a family of "standards-first, zero-config, buildless" Web Components packages. An app is correctly a **single HTML file + one-line CDN loads** — do not introduce bundlers, build steps, or npm install unless the user explicitly asks for them. A request for TypeScript or a production build is such a request: keep the state in a `.ts` file and build with Vite and `@wcstack/typescript/vite` (`references/verification.md` §2).
 
-**This skill describes wcstack 4.36.0** (the `wcstack-version` above): every rule here is that release's. A page pinned to an older 4.x release: `references/versions.md`. 3.x code: `references/state-binding.md` §16 and `docs/migration-v4.md` in the wcstack repo. Upgrading a 4.x app: `docs/upgrading-4x.md` in the wcstack repo. If the installed / CDN version is newer than this skill, spot-check syntax against the package READMEs.
+**This skill describes wcstack 4.37.0** (the `wcstack-version` above): every rule here is that release's. A page pinned to an older 4.x release: `references/versions.md`. 3.x code: `references/state-binding.md` §16 and `docs/migration-v4.md` in the wcstack repo. Upgrading a 4.x app: `docs/upgrading-4x.md` in the wcstack repo. If the installed / CDN version is newer than this skill, spot-check syntax against the package READMEs.
 
 What 4.0 changed from 3.x — write the 4.0 form even if you remember the 3.x one:
 
@@ -60,9 +60,9 @@ What 4.0 changed from 3.x — write the 4.0 form even if you remember the 3.x on
 
 ```html
 <!-- one /auto line per package, all at one version; @wcstack/state/auto goes LAST -->
-<script type="module" src="https://esm.run/@wcstack/fetch@4.36.0/auto"></script>
-<script type="module" src="https://esm.run/@wcstack/router@4.36.0/auto"></script>
-<script type="module" src="https://esm.run/@wcstack/state@4.36.0/auto"></script>
+<script type="module" src="https://esm.run/@wcstack/fetch@4.37.0/auto"></script>
+<script type="module" src="https://esm.run/@wcstack/router@4.37.0/auto"></script>
+<script type="module" src="https://esm.run/@wcstack/state@4.37.0/auto"></script>
 ```
 
 - **State loads last.** A binding on a not-yet-defined element waits for its definition, but a **command-token emit is never replayed**: with state first, a `$command.x.emit()` fired before an I/O element is defined is silently dropped. `@wcstack/devtools/auto` also goes before state. **An element that starts on its own acts before state, too**: `<wcs-sse url="…">` / `<wcs-ws url="…">` / `<wcs-broadcast name="…">` written in the markup connect as soon as they are defined, and the events they dispatch before state binds reach no `eventToken.` / `$on` (an SSE snapshot lost: 8 waiting, 0 shown). Give the starting input from state — `data-wcs="url: streamUrl; eventToken.message: onEvent"` — so the element starts once the page is bound (4.33: `[wcs/event-before-binding]` at run time and in the lint). Where you cannot control the order (a pasted snippet, the autoloader), gate the control on `<wcs-defined tags="…" timeout="5000">`'s **`pending`** output (`disabled:`) — never `await customElements.whenDefined()`, which never rejects for a tag that never loads.
@@ -70,7 +70,7 @@ What 4.0 changed from 3.x — write the 4.0 form even if you remember the 3.x on
 - An SPA **must have `<base href="/">`** (or the basename, `/ja/`) in `<head>`, and **`<wcs-outlet>` right after its `<wcs-router>`** — to render inside `<main>`, put both there.
 - **Always set `<html lang>`** — the locale of the `locale` / `date` / `time` / `datetime` filters, read when state loads.
 - **One copy of each package, every wcstack line at one version.** `wcstack/auto` bundles state + router + fetch + storage + autoloader in one file — use it when the app uses that core anyway. Never merge files with jsDelivr `/combine/`.
-- The examples pin the release this skill was checked against (`@wcstack/state@4.36.0/auto`): keep every line and `@wcstack/lint` at one version. An unpinned `esm.run/@wcstack/<pkg>/auto` follows npm `latest`, and the page changes under you.
+- The examples pin the release this skill was checked against (`@wcstack/state@4.37.0/auto`): keep every line and `@wcstack/lint` at one version. An unpinned `esm.run/@wcstack/<pkg>/auto` follows npm `latest`, and the page changes under you.
 - **Production hardening, CSP, SRI and the split entries — only when the user asks**: `references/state-binding.md` §1–2. The one CSP fact that silently breaks a working page: the inline `<script type="module">` inside `<wcs-state>` is imported through a `blob:` URL, so under a strict policy the `<script>` that loads state needs the page nonce — or move the state to `src="./state.js"`.
 
 ### 3. State design
@@ -210,7 +210,7 @@ Run the lint first (§5); then check the page against this table. Each reference
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script type="module" src="https://esm.run/@wcstack/state@4.36.0/auto"></script>
+  <script type="module" src="https://esm.run/@wcstack/state@4.37.0/auto"></script>
 </head>
 <body>
 <wcs-state>
@@ -238,7 +238,7 @@ For a full SPA with fetch wiring and layouts, start from the router-spa skeleton
 
 # @wcstack/state Reference
 
-Sources: the 4.0 engine — wcstack `packages/state/src` and its README, `docs/migration-v4.md`, `docs/state-errors.md` (message numbers) and the 4.0.0 CHANGELOG entry — plus what 4.0 keeps from the 3.x documentation: `packages/state/README.ja.md`, `packages/state/examples/*`, `packages/fetch/examples/users-crud`, `docs/csp.md` / `docs/sri.md` / `docs/state-list-key-design.md` / `docs/state-watch-hook-design.md` / `docs/timing-and-firing-contract.md`. All verified against real code at v4.36.0, and the 4.0 rules against the 4.0 engine source. **The rules are 4.0's.** A form from 3.x code and what replaced it: §16.
+Sources: the 4.0 engine — wcstack `packages/state/src` and its README, `docs/migration-v4.md`, `docs/state-errors.md` (message numbers) and the 4.0.0 CHANGELOG entry — plus what 4.0 keeps from the 3.x documentation: `packages/state/README.ja.md`, `packages/state/examples/*`, `packages/fetch/examples/users-crud`, `docs/csp.md` / `docs/sri.md` / `docs/state-list-key-design.md` / `docs/state-watch-hook-design.md` / `docs/timing-and-firing-contract.md`. All verified against real code at v4.37.0, and the 4.0 rules against the 4.0 engine source. **The rules are 4.0's.** A form from 3.x code and what replaced it: §16.
 
 ## 1. CDN Loading
 
@@ -259,7 +259,7 @@ Sources: the 4.0 engine — wcstack `packages/state/src` and its README, `docs/m
 
 ```html
 <script type="module"
-        src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/auto.min.js"
+        src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/auto.min.js"
         integrity="sha384-…"></script>
 ```
 
@@ -277,7 +277,7 @@ Sources: the 4.0 engine — wcstack `packages/state/src` and its README, `docs/m
 **The split auto entry** — one tag, no import map:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/split/auto.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/split/auto.js"></script>
 <wcs-state features="scopes diagnostics">          <!-- the document's root <wcs-state> -->
   <script type="module">
     export default {
@@ -301,9 +301,9 @@ Sources: the 4.0 engine — wcstack `packages/state/src` and its README, `docs/m
 <script type="importmap">
 {
   "imports": {
-    "@wcstack/state/core": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/split/core.js",
-    "@wcstack/state/features/temporal": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/split/features/temporal.js",
-    "@wcstack/state/features/formats": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/split/features/formats.js"
+    "@wcstack/state/core": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/split/core.js",
+    "@wcstack/state/features/temporal": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/split/features/temporal.js",
+    "@wcstack/state/features/formats": "https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/split/features/formats.js"
   }
 }
 </script>
@@ -382,7 +382,7 @@ A source that cannot load fails the element (§11): `state="<id>"` reads only a 
 | `src="./data.json"` | `fetch(url)` | `connect-src <origin>` |
 | inner `<script type="module">` (method 5 — the default in every example) | text is extracted and imported through a **`blob:` URL** | **the page nonce on the `<script>` that loads state**, or **`script-src blob:`** |
 
-**The page's nonce rescues method 5 — on the `<script>` that loads state, not on the inner one.** A module's `import()` inherits the nonce of the `<script>` that loaded that module, so `<script type="module" nonce="{RANDOM}" src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.36.0/dist/auto.min.js">` admits the `blob:` import under a policy without `blob:` (the browser's rule, not a wcstack feature — checked on Chromium, Firefox and WebKit). A hash cannot do this: a `blob:` module is fetched as an external script, so no inline hash ever matches it. Where no nonce can be issued (static hosting), it is `src="./state.js"` or `script-src blob:`, and opening `script-src blob:` means "allow all dynamically generated scripts", which gives away most of the reason for having a CSP. **Under a strict CSP, `src="./state.js"` stays the preferred form** — it needs neither `blob:` nor the nonce hand-off, and the double run below does not happen. Other consequences worth knowing before you write the policy:
+**The page's nonce rescues method 5 — on the `<script>` that loads state, not on the inner one.** A module's `import()` inherits the nonce of the `<script>` that loaded that module, so `<script type="module" nonce="{RANDOM}" src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.37.0/dist/auto.min.js">` admits the `blob:` import under a policy without `blob:` (the browser's rule, not a wcstack feature — checked on Chromium, Firefox and WebKit). A hash cannot do this: a `blob:` module is fetched as an external script, so no inline hash ever matches it. Where no nonce can be issued (static hosting), it is `src="./state.js"` or `script-src blob:`, and opening `script-src blob:` means "allow all dynamically generated scripts", which gives away most of the reason for having a CSP. **Under a strict CSP, `src="./state.js"` stays the preferred form** — it needs neither `blob:` nor the nonce hand-off, and the double run below does not happen. Other consequences worth knowing before you write the policy:
 
 - **The browser evaluates the inner `<script type="module">` too.** Being a child of `<wcs-state>` does not stop it (only a `<template>` does). Its export goes nowhere, so state is unaffected, but with no CSP — or with the nonce on that inner `<script>` as well — **its top-level code runs twice**: once by the browser, once through state's `blob:` import. Under a CSP without a nonce on it, the browser's run is refused and the console shows one violation; state still loads. Either way, **keep side effects out of the top level** (no `fetch`, logging or assignments to globals next to `export default { … }`); do that work in methods or `$connectedCallback`.
 - **`<wcs-guard-handler>` goes through `blob:` too, and has no `src=` form.** The nonce on the `<script>` that loads router admits it the same way. Without a nonce, using guards forces `script-src blob:` (router also retries through a `data:` URL, so `script-src data:` would pass too — do not open it; it is the riskier source) — control access on the route-content side instead if the policy must stay strict.
@@ -1484,7 +1484,7 @@ What a 3.x page shows that a 4.0 one does not: `[wcs/v4-migration]` console warn
 
 # wcstack router / autoloader / app scaffold reference
 
-Sources: `packages/router/README.md` / `README.ja.md`, `packages/autoloader/README.ja.md`, root `README.md`, `examples/README.ja.md`, `examples/router-spa/` (index.html / server.js / README.ja.md), `packages/router/src/`, plus `docs/csp.md` / `docs/sri.md` and, for what `@wcstack/state` 4.0 changes on routes, `docs/migration-v4.md` §3.9 and `packages/state/src/dom/mount.ts`. All verified against the actual files at v4.36.0. The router behaviour 4.0 relies on arrived with router 3.5: a route carries its whole range out and back in (§1), a parameter-only navigation reconnects the route content once (§2), layouts bind on the first navigation (§3). What changes with `@wcstack/state` 4.0 is what state renders inside a route (§1), and `bootstrapRouter(options)` / `bootstrapAutoloader(options)` throw on an option they do not have (§1, §6).
+Sources: `packages/router/README.md` / `README.ja.md`, `packages/autoloader/README.ja.md`, root `README.md`, `examples/README.ja.md`, `examples/router-spa/` (index.html / server.js / README.ja.md), `packages/router/src/`, plus `docs/csp.md` / `docs/sri.md` and, for what `@wcstack/state` 4.0 changes on routes, `docs/migration-v4.md` §3.9 and `packages/state/src/dom/mount.ts`. All verified against the actual files at v4.37.0. The router behaviour 4.0 relies on arrived with router 3.5: a route carries its whole range out and back in (§1), a parameter-only navigation reconnects the route content once (§2), layouts bind on the first navigation (§3). What changes with `@wcstack/state` 4.0 is what state renders inside a route (§1), and `bootstrapRouter(options)` / `bootstrapAutoloader(options)` throw on an option they do not have (§1, §6).
 
 ## 1. Minimal SPA scaffold
 
@@ -1506,7 +1506,7 @@ Swap each `esm.run` line for a version-pinned direct path with an `integrity` at
 
 ```html
 <script type="module"
-        src="https://cdn.jsdelivr.net/npm/@wcstack/router@4.36.0/dist/auto.min.js"
+        src="https://cdn.jsdelivr.net/npm/@wcstack/router@4.37.0/dist/auto.min.js"
         integrity="sha384-…"></script>
 ```
 
@@ -1732,7 +1732,7 @@ The third argument is a frozen `{ params, typedParams, searchParams, routeName }
 
 **A guard that takes time and redirects a page load**: on a page pinned to 4.22 or earlier, the route it redirects to is not bound (`[wcs/inserted-unbound]` a second later) — a guard that answers at once is fine. Fixed in 4.23.
 
-**Under a CSP, guards need the page nonce on the `<script>` that loads router, or `script-src blob:`.** The handler is evaluated through a `blob:` URL, and that import inherits the nonce of the tag that loaded the router bundle — `<script type="module" nonce="{RANDOM}" src="https://cdn.jsdelivr.net/npm/@wcstack/router@4.36.0/dist/auto.min.js">` runs guards under a policy without `blob:`. Unlike `<wcs-state>` there is **no `src=` form to escape to** — this asymmetry is known and unimplemented — so where no nonce can be issued (static hosting), guards force `script-src blob:` (router also retries through a `data:` URL, so `script-src data:` would pass too — do not open it; it is the riskier source). If that policy must stay strict, drop guards and gate on the route-content side (a `<template data-wcs="if: isAuthed">` swap) instead. A CSP-blocked guard is reported as CSP (on Firefox too), and the message names the nonce fix.
+**Under a CSP, guards need the page nonce on the `<script>` that loads router, or `script-src blob:`.** The handler is evaluated through a `blob:` URL, and that import inherits the nonce of the tag that loaded the router bundle — `<script type="module" nonce="{RANDOM}" src="https://cdn.jsdelivr.net/npm/@wcstack/router@4.37.0/dist/auto.min.js">` runs guards under a policy without `blob:`. Unlike `<wcs-state>` there is **no `src=` form to escape to** — this asymmetry is known and unimplemented — so where no nonce can be issued (static hosting), guards force `script-src blob:` (router also retries through a `data:` URL, so `script-src data:` would pass too — do not open it; it is the riskier source). If that policy must stay strict, drop guards and gate on the route-content side (a `<template data-wcs="if: isAuthed">` swap) instead. A CSP-blocked guard is reported as CSP (on Firefox too), and the message names the nonce fix.
 
 ### basename
 
@@ -2036,7 +2036,7 @@ if (!url.pathname.startsWith("/api/") && extname(url.pathname) === "") {
 
 # wcstack I/O Node Catalog + signals Quick Reference
 
-Sources: each package's README (ja preferred) plus the `static wcBindable` / `static observedAttributes` declarations in src, `packages/signals/README.ja.md`, `docs/signals-definition-timing.md`, `docs/architecture-hardening/12-wc-bindable-observable-inventory.md`, `docs/audio-tag-design.md`, `docs/midi-tag-design.md`, `docs/timing-and-firing-contract.md`, and `examples/signals-live-search`. Tag surface verified at v4.36.0: **53 tags**, attribute spellings, properties, commands and the timing notes below source-verified. **4.0 changes no I/O node tag, property or command.** Two things an author sees: every package's `bootstrapXxx(config)` **throws** on an option it does not have, a value of another type, an unknown `tagNames` key or a non-string tag name (`[@wcstack/fetch] bootstrapFetch: "tagName" is not one of its options, or not of the option's type.` — `/auto` passes none, so a CDN page is unaffected), and `@wcstack/state` 4.0 delegates `on*:` handlers of bubbling events to the root (`state-binding.md` §8) — I/O-node wiring through property / `command.` / `eventToken.` / spread bindings is unchanged.
+Sources: each package's README (ja preferred) plus the `static wcBindable` / `static observedAttributes` declarations in src, `packages/signals/README.ja.md`, `docs/signals-definition-timing.md`, `docs/architecture-hardening/12-wc-bindable-observable-inventory.md`, `docs/audio-tag-design.md`, `docs/midi-tag-design.md`, `docs/timing-and-firing-contract.md`, and `examples/signals-live-search`. Tag surface verified at v4.37.0: **53 tags**, attribute spellings, properties, commands and the timing notes below source-verified. **4.0 changes no I/O node tag, property or command.** Two things an author sees: every package's `bootstrapXxx(config)` **throws** on an option it does not have, a value of another type, an unknown `tagNames` key or a non-string tag name (`[@wcstack/fetch] bootstrapFetch: "tagName" is not one of its options, or not of the option's type.` — `/auto` passes none, so a CDN page is unaffected), and `@wcstack/state` 4.0 delegates `on*:` handlers of bubbling events to the root (`state-binding.md` §8) — I/O-node wiring through property / `command.` / `eventToken.` / spread bindings is unchanged.
 
 History, for reading older pages: `mountNode` and the normative headless Cores arrived in 1.23, observation semantics (§0) in 1.24, `@wcstack/audio` / `@wcstack/midi` in 1.25, scoped-registry support in 1.31, `<wcs-view-transition>` in 1.32, `<wcs-media-query>` in 2.2; no tag, property or command name has changed since it was added. Two wiring shapes needed a minimum `@wcstack/state` on 3.x — the dotted property form (`.once:`) and `class.` / `attr.` / `style.` on a wc-bindable tag from 3.3, I/O nodes inside `for:` rows from 3.4 — and all of them work in 4.0.
 
@@ -2080,7 +2080,7 @@ History, for reading older pages: `mountNode` and the normative headless Cores a
   - **Never-throw**: failures land in the `error` output; nothing throws. Too-early writes are dropped, not queued — ws `send` before connected, broadcast `post` before `open`, worker `post` before `start`, a recorder `start` with no stream all divert to `error` — and since 4.3 the element also warns `[wcs/command-not-ready]` (once per outage since 4.8; the message is lost either way). Bind `error` in every app.
   - fullscreen / pip / pointer-lock `target`: re-resolved at each command invocation; default is the first child element, else the element itself.
   - Event names are `<tag-name>:<kind>` (exceptions: screen-orientation uses `wcs-orientation:*`, `<wcs-throttle>` uses `wcs-throttle:*`).
-  - **A command may be issued inside an event of the element** (4.36: fetch, websocket, wakelock, upload, credential, contacts, share, eyedropper, worker, sse, camera, `<wcs-listen>`): a retry from the `errorInfo` event, a `stop` from the `error` event. `error` and `errorInfo` are both set before either event. Up to 4.35 put it off with `queueMicrotask()`: the retry left the old `error`, and a stop could leave a connection, a lock or a worker running.
+  - **A command may be issued inside an event of the element** (every I/O element since 4.37): a retry from the `errorInfo` event, a `stop` from the `error` event, the next `start` from the last `tick` or from `recorded`. `error` and `errorInfo` are both set before either event. On an older pin put it off with `queueMicrotask()` (`references/versions.md`).
   - Nearly every node has `error` / `errorInfo` outputs (the ones without: timer / raf / debounce / permission / network / media-query / intersection / resize). Sensor-family `error` is sticky — a later successful `start` does not clear it. Omitted from the table.
 
 ## 1. Catalog
@@ -2094,24 +2094,24 @@ History, for reading older pages: `mountNode` and the normative headless Cores a
 | **sse** | `<wcs-sse>` | `url` `with-credentials` `events` `raw` `stale-after` (4.8) `auto-reconnect` `reconnect-interval` `max-reconnects` (4.9) `manual` `trigger`. Options besides `url` apply only via `close`→`connect` (`connect` to the same url is a no-op) | `message` (`{ event, data, lastEventId }` — `data` is **already parsed** when the payload is JSON (do not `JSON.parse` it again; set `raw` to get the string); a named event arrives only when listed in `events="a,b"`) `connected` `loading` `readyState` `trigger` | `connect` `close` (receive-only) |
 | **broadcast** | `<wcs-broadcast>` | `name`(live: change reopens the channel) `manual` | `message` (no self-echo; structured clone) | `open` `post` `close` |
 | **worker** | `<wcs-worker>` | `src` `type` `name` `manual` `keep-alive`(thread outlives disconnect — caller must `terminate` or it leaks) `restart-on-error` `max-restarts`(cumulative lifetime budget) `restart-interval` | `message` `running` | `start`(no-op while the same `src` runs — `terminate`→`start` to apply option changes) `post` `terminate` |
-| **timer** | `<wcs-timer>` | `interval`(default 1000; live while running only — frozen while stopped/paused) `once` `repeat` `immediate` (all read at `start`) `manual` `trigger` | `tick`(counter) `elapsed`(ms) `running` `trigger` | `start` `stop` `reset` `pause` `resume` (`stop`→`start` continues `tick`/`elapsed` — only `reset` zeroes) |
-| **raf** | `<wcs-raf>` | `once` `repeat` (read at `start`) `manual` `trigger` `reduced-motion`(`"run"`(default)/`"pause"` — with `"pause"`, frame delivery stops while `prefers-reduced-motion: reduce` holds and resumes with a `dt = 0` boundary; opt-in because a tick is functional output, not decoration) | `tick` `elapsed` `dt` `running` `suspended`(two causes: hidden tab, or the engaged reduced-motion gate — counters freeze, `running` stays true) `trigger` — `elapsed` counts active time only, not wall-clock | `start` `stop` `reset` `pause` `resume` (`stop`→`start` continues counters — only `reset` zeroes; `pause` is user intent, the reduced-motion gate is environment — `resume` never overrides the OS preference) |
+| **timer** | `<wcs-timer>` | `interval`(default 1000; live while running only — frozen while stopped/paused) `once` `repeat` `immediate` (all read at `start`) `manual` `trigger` | `tick`(counter) `elapsed`(ms) `running` (4.37: already `false` on the element in the handler of the last `tick` of a `repeat` / `once` run, where a `start` begins the next run) `trigger` | `start` `stop` `reset` `pause` `resume` (`stop`→`start` continues `tick`/`elapsed` — only `reset` zeroes) |
+| **raf** | `<wcs-raf>` | `once` `repeat` (read at `start`) `manual` `trigger` `reduced-motion`(`"run"`(default)/`"pause"` — with `"pause"`, frame delivery stops while `prefers-reduced-motion: reduce` holds and resumes with a `dt = 0` boundary; opt-in because a tick is functional output, not decoration) | `tick` `elapsed` `dt` `running` (last `tick`: as timer) `suspended`(two causes: hidden tab, or the engaged reduced-motion gate — counters freeze, `running` stays true) `trigger` — `elapsed` counts active time only, not wall-clock | `start` `stop` `reset` `pause` `resume` (`stop`→`start` continues counters — only `reset` zeroes; `pause` is user intent, the reduced-motion gate is environment — `resume` never overrides the OS preference) |
 | **debounce** | `<wcs-debounce>` / `<wcs-throttle>` (`wcs-throttle:*` events) | `source` (value-surface input; NO same-value guard — every write restarts the wait, and the initial bind write starts a cycle: throttle emits `value` immediately at startup) `wait` `max-wait` `leading`(debounce: opt-in attr, default off; throttle: default on, opt-out `no-leading`) `trailing`(default on; opt-out `no-trailing` — a bare `trailing` attribute is inert) | `value`(settled value; `null` until the first settles) `fired` `pending` | `trigger` `cancel` `flush` (commands — no momentary trigger property here) |
-| **clipboard** | `<wcs-clipboard>` | `monitor` | `text` `items` `loading` `readPermission` `writePermission` `monitoring` `copied` `cut` (both carry the document selection text, not the clipboard payload) `pasted` | `writeText` `write` `readText` `read` `startMonitor` `stopMonitor` (write requires a user gesture) |
-| **geolocation** | `<wcs-geo>` | `high-accuracy` `timeout` `maximum-age` `watch` `manual` `trigger` (attributes are read at connect time) | `position` `latitude` `longitude` `accuracy` `coords` `timestamp` `watching` `loading` `permission` | `getCurrentPosition` `watchPosition` `clearWatch` |
+| **clipboard** | `<wcs-clipboard>` | `monitor` | `text` `items` `loading` (4.37: `true` until the last of overlapping operations ends) `readPermission` `writePermission` `monitoring` `copied` `cut` (both carry the document selection text, not the clipboard payload) `pasted` | `writeText` `write` `readText` `read` `startMonitor` `stopMonitor` (write requires a user gesture) |
+| **geolocation** | `<wcs-geo>` | `high-accuracy` `timeout` `maximum-age` `watch` `manual` `trigger` (attributes are read at connect time) | `position` `latitude` `longitude` `accuracy` `coords` `timestamp` `watching` `loading` (4.37: `true` until the last of overlapping requests ends) `permission` | `getCurrentPosition` `watchPosition` `clearWatch` |
 | **permission** | `<wcs-permission>` | `name` (one tag, one permission) `user-visible-only` `sysex` | `state`(granted/denied/prompt/unsupported) `granted` `denied` `prompt` `unsupported` `unsupportedReason` (4.25: why it is `unsupported` — `policy-blocked` = the page it is embedded in forbids it, `insecure-context`, `no-permissions-api`, `unknown-name` = the browser cannot say; `null` otherwise) | none (monitor-only) |
-| **notification** | `<wcs-notify>` | `notice` (reactive display; guarded vs the LAST SHOWN text — first non-empty bind fires; the `notify` command bypasses the guard) `mode`(auto/constructor/sw) `body` `icon` `badge` `tag` `lang` `dir` `require-interaction` `silent` `renotify` `manual`(mutes reactive `notice`; `notify` still works) | `permission` `granted` `denied` `prompt` `unsupported` `clicked` `closed` `shown` | `request` `notify(title, options)` `close` `closeAll` — without `granted`, `notice`/`notify` silently no-op into `error`: call `request` first (for SW use, `wireNotificationClicks()` from `@wcstack/notification/sw`) |
+| **notification** | `<wcs-notify>` | `notice` (reactive display; guarded vs the LAST SHOWN text — first non-empty bind fires; the `notify` command bypasses the guard) `mode`(auto/constructor/sw) `body` `icon` `badge` `tag` `lang` `dir` `require-interaction` `silent` `renotify` `manual`(mutes reactive `notice`; `notify` still works) | `permission` `granted` `denied` `prompt` `unsupported` `clicked` `closed` `shown` | `request` `notify(title, options)` `close(tag)` `closeAll` (4.37: also right after the `notify` — up to 4.36 a Service Worker notification stayed on the screen in Firefox) — without `granted`, `notice`/`notify` silently no-op into `error`: call `request` first (for SW use, `wireNotificationClicks()` from `@wcstack/notification/sw`) |
 | **intersection** | `<wcs-intersect>` | `target` (default = first child / selector / `self`; non-matching selector → silent no-op, `observing` false) `root` `root-margin` `threshold` (live — but ALL attribute changes are ignored while `manual`) `once` `manual` `trigger`(re-runs `observe`) | `entry` `intersecting` `ratio` `visible` (latched on first intersection) `observing` `trigger` | `observe` `reobserve` `unobserve` `disconnect` `reset` (after `once` fires the observer is disconnected — `reset` alone can't re-latch `visible`, use `reobserve`) |
 | **resize** | `<wcs-resize>` | `target` `box` `round` (live — but ignored while `manual`; selector no-match = silent no-op) `once`(fires on the INITIAL size delivery = measure-once) `manual` `trigger`(re-runs `observe`) | `entry` `width` `height` `observing` `trigger` | `observe` `unobserve` `disconnect` |
 | **wakelock** | `<wcs-wakelock>` | `active` (desired input — durable intent: a request while hidden waits and auto-re-acquires on return to visible) `type` `manual`(gates only the connect-time auto-acquire) | `held` (actual output; reflects OS release) | `request` `release` |
 | **camera** | `<wcs-camera>` | `audio` `facing-mode` `device-id` `width` `height` (live: changing while active re-acquires with the new constraints) `autostart`(connect-time only) `keep-alive` | `active` `permission` `audioPermission` `deviceId` `devices` `streamReady` (raw MediaStream; RE-FIRES with a NEW stream on every re-acquire — switchCamera / constraint change / visibility resume — consumers must re-attach) `ended` | `start` `stop` (4.36: also while the permission is being asked — up to 4.35 the camera came on after it) `switchCamera` |
-| **camera** | `<wcs-recorder>` | `mime-type` `timeslice` `audio-bits` `video-bits` (properties `audioBitsPerSecond`/`videoBitsPerSecond`; all read at `start`) | `recording` `paused` `duration` `mimeType` `blob` `objectURL` `recorded` `dataavailable` | `attachStream` `start` `stop` `pause` `resume` (`start` without an attached stream errors and warns `[wcs/command-not-ready]`; re-attaching mid-recording applies to the NEXT `start` only). Since 4.5 `mimeType` (and the `Blob`'s type) is the type recording started with even without `mime-type`; read it with `mimeType#init=element:` — a plain two-way `mimeType:` writes the state's seed into the request. Leaving the document mid-recording delivers what was recorded as `recorded` |
+| **camera** | `<wcs-recorder>` | `mime-type` `timeslice` `audio-bits` `video-bits` (properties `audioBitsPerSecond`/`videoBitsPerSecond`; all read at `start`) | `recording` `paused` `duration` `mimeType` `blob` `objectURL` `recorded` `dataavailable` | `attachStream` `start` `stop` `pause` `resume` (`start` without an attached stream errors and warns `[wcs/command-not-ready]`; re-attaching mid-recording applies to the NEXT `start` only; 4.37: a `start` right after a `stop` begins once the last clip has come — up to 4.36 it was dropped). Since 4.5 `mimeType` (and the `Blob`'s type) is the type recording started with even without `mime-type`; read it with `mimeType#init=element:` — a plain two-way `mimeType:` writes the state's seed into the request. Leaving the document mid-recording delivers what was recorded as `recorded` |
 | **speech** | `<wcs-speak>` (TTS) | `say` (reactive speech; guarded vs the LAST SPOKEN text — first non-empty bind speaks) `rate` `pitch` `volume` `voice` `lang` `manual`(mutes reactive `say` — bind it to the listening flag to break the listen→speak echo loop) | `voices` `speaking` `paused` `pending` `charIndex` `spokenWord` `unsupported` | `speak` (imperative; fires even on same value) `cancel` `pause` `resume` |
 | **speech** | `<wcs-listen>` (STT) | `lang` `continuous` `interim` `max-restarts`(`continuous` alone still ends at the first silence — set `max-restarts` > 0 to keep the session alive) `manual` `trigger` (options frozen while listening) | `interimTranscript` `finalTranscript` `result` `listening` `permission` `unsupported` `trigger` | `start` (4.36: right after a `stop` it begins when the old session has ended — up to 4.35 it was lost) `stop` `abort` |
 | **defined** | `<wcs-defined>` | `tags` `mode` `timeout` (timeout detects load failure; ALL inputs frozen at connect; empty `tags` → `error`, `defined` stays false) | `defined` `pending` `missing` `count` `total` `error` (invariant: total=count+pending+missing) | none (event-token only; monotonic; terminal) |
-| **fullscreen** | `<wcs-fullscreen>` | `target` (a CSS selector — `"#viewer"`, not `"viewer"`; `"self"`; omitted = first child) | `active` (bind it; do not keep a flag of your own. 4.25: goes `false` when the element leaves the document — up to 4.24 it stayed `true`) `error` `errorInfo` `supported` (4.25: this page can use it — offer the button only then) — `false` on an iPhone | `requestFullscreen` `exitFullscreen` (need a tap; lock the orientation from a `$watch` on `active` — `references/device-apis.md` §5) |
-| **picture-in-picture** | `<wcs-pip>` | `target` (must resolve to a `<video>` — otherwise `error`) | `active` (4.25: `false` when the element leaves the document) `error` `errorInfo` `supported` (4.25: this page can use it — offer the button only then) — `false` in Firefox | `requestPictureInPicture` `exitPictureInPicture` (need a tap; keep the video and its `<wcs-pip>` outside the router to play on across pages) |
-| **pointer-lock** | `<wcs-pointer-lock>` | `target` | `active` (4.25: `false` when the element leaves the document) `error` (4.25: also set for a refusal Firefox reports as an event) `errorInfo` `supported` (4.25: this page can use it — offer the button only then) | `requestPointerLock` `exitPointerLock` (need a tap; the movement is read from `mousemove`'s `movementX` / `movementY` by the page) |
+| **fullscreen** | `<wcs-fullscreen>` | `target` (a CSS selector — `"#viewer"`, not `"viewer"`; `"self"`; omitted = first child) | `active` (bind it; do not keep a flag of your own. 4.25: goes `false` when the element leaves the document — up to 4.24 it stayed `true`) `error` `errorInfo` `supported` (4.25: this page can use it — offer the button only then) — `false` on an iPhone | `requestFullscreen` `exitFullscreen` (the request needs a tap; the exit works also right after the request, while the browser is still answering it, since 4.37; lock the orientation from a `$watch` on `active` — `references/device-apis.md` §5) |
+| **picture-in-picture** | `<wcs-pip>` | `target` (must resolve to a `<video>` — otherwise `error`) | `active` (4.25: `false` when the element leaves the document) `error` `errorInfo` `supported` (4.25: this page can use it — offer the button only then) — `false` in Firefox | `requestPictureInPicture` `exitPictureInPicture` (the request needs a tap; the exit as fullscreen's; keep the video and its `<wcs-pip>` outside the router to play on across pages) |
+| **pointer-lock** | `<wcs-pointer-lock>` | `target` | `active` (4.25: `false` when the element leaves the document) `error` (4.25: also set for a refusal Firefox reports as an event) `errorInfo` `supported` (4.25: this page can use it — offer the button only then) | `requestPointerLock` `exitPointerLock` (the request needs a tap; the exit as fullscreen's; the movement is read from `mousemove`'s `movementX` / `movementY` by the page) |
 | **screen-orientation** | `<wcs-screen-orientation>` | (no inputs) | `type` `angle` `portrait` `landscape` (output-only: read when the binding attaches) `error` `errorInfo` `supported` (4.25: the orientation can be watched — it does not say a `lock` will hold) | `lock` (takes the orientation — emit from a state method, never `onclick: $command.lock`; holds only while the document is fullscreen; Safari has none) `unlock` |
 | **idle** | `<wcs-idle>` | `threshold`(default 60000; read at `start` only) | `userState` `screenState` `active` (`false` before `start()` — show "away" from `userState === "idle"`, which is `null` until then) | `requestPermission`(needs a user gesture) `start` `stop` |
 | **network** | `<wcs-network>` | (no inputs) | `effectiveType` `downlink` `rtt` `saveData` `supported` (Firefox/Safari: `supported` false, data fields `null` — bindings must handle null) `offline` (4.1: `!navigator.onLine` with the window events, every browser — `disabled: offline`; not `online`, because a name starting with `on` is an event binding) | none (monitor-only) |
@@ -2345,7 +2345,7 @@ Bind only the numeric params (§1.1) — writing a structural attribute from sta
 <script type="importmap">
 { "imports": { "@wcstack/signals/dom": "https://esm.run/@wcstack/signals/dom" } }
 </script>
-<!-- pinned: the version goes before the sub-path — https://esm.run/@wcstack/signals@4.36.0/dom -->
+<!-- pinned: the version goes before the sub-path — https://esm.run/@wcstack/signals@4.37.0/dom -->
 <script type="module">
   import { signal, computed, effect, selector, delegateEvents, h, render, For, bindNode, mountNode } from "@wcstack/signals/dom";
 </script>
@@ -2473,7 +2473,7 @@ The core (signal/computed/effect/createRoot/onCleanup/flushSync) and resource/st
 
 # wcstack on a page it does not own — islands and widgets
 
-Sources: `docs/islands.md` (+ `.ja.md`), `packages/state/README.md` "Inserting markup yourself" and "Mounting Additional State", `docs/binder-protocol-design.md` §10, `docs/scoped-custom-element-registries.md`, `packages/state/src/features/release.ts`, `packages/state/src/features/diagnostics.ts`, and the `community-hall` seam app in `docs/seam-apps.md` (a CMS site with htmx 2, five islands, a widget on a Turbo site that runs wcstack 4.17). All verified against the actual files at v4.36.0; the htmx and Turbo frame snippets below were run in Chromium.
+Sources: `docs/islands.md` (+ `.ja.md`), `packages/state/README.md` "Inserting markup yourself" and "Mounting Additional State", `docs/binder-protocol-design.md` §10, `docs/scoped-custom-element-registries.md`, `packages/state/src/features/release.ts`, `packages/state/src/features/diagnostics.ts`, and the `community-hall` seam app in `docs/seam-apps.md` (a CMS site with htmx 2, five islands, a widget on a Turbo site that runs wcstack 4.17). All verified against the actual files at v4.37.0; the htmx and Turbo frame snippets below were run in Chromium.
 
 Read this before adding wcstack to a server-rendered site whose pages come from another template language and are swapped by htmx or Turbo, or before writing a widget that other sites paste into their pages. Everything else in this skill still applies inside the island.
 
@@ -2535,8 +2535,8 @@ htmx's history snapshot and Turbo's snapshot cache restore a page **as drawn**: 
 A page defines `<wcs-state>` once: the first copy of `@wcstack/state` it evaluates defines it, a second copy does nothing (`[wcs/package-twice]`). A widget that loads `/auto` on a page that runs wcstack therefore runs on the page's copy, of whatever version. Give the widget a shadow root with a scoped registry and define wcstack's tags into it — every package's `bootstrapXxx(config, registry)` takes the registry:
 
 ```js
-import { bootstrapState } from "https://esm.run/@wcstack/state@4.36.0";
-import { bootstrapSse } from "https://esm.run/@wcstack/sse@4.36.0";
+import { bootstrapState } from "https://esm.run/@wcstack/state@4.37.0";
+import { bootstrapSse } from "https://esm.run/@wcstack/sse@4.37.0";
 
 let registry = null;
 function widgetRegistry() {
@@ -2578,7 +2578,7 @@ customElements.define("partner-widget", PartnerWidget);
 
 # Forms — a page that is mostly a form
 
-Sources: `docs/forms.md` (+ `.ja.md`), `packages/state/README.md` "Forms: what happens outside the `input` event" and "Two-Way Binding", `packages/state/src/features/forms.ts`, `docs/timing-and-firing-contract.md` §25, `packages/fetch/README.md`, `docs/seam-apps.md` (ekiden-entry). Verified against wcstack 4.36.0; every snippet here was run in Chromium.
+Sources: `docs/forms.md` (+ `.ja.md`), `packages/state/README.md` "Forms: what happens outside the `input` event" and "Two-Way Binding", `packages/state/src/features/forms.ts`, `docs/timing-and-firing-contract.md` §25, `packages/fetch/README.md`, `docs/seam-apps.md` (ekiden-entry). Verified against wcstack 4.37.0; every snippet here was run in Chromium.
 
 Read this before building an application form, an entry sheet or a wizard: text typed with an IME (Japanese, Chinese, Korean), fields that format what is typed, autofill, a reset button, rows of inputs that move, form controls of your own.
 
@@ -2736,7 +2736,7 @@ send(e) {
 
 # Long lists
 
-A page with a long list: infinite scroll, a feed, a table of thousands of rows, a list the user comes back to. Sources: `docs/long-lists.md` (+ `.ja.md`), `packages/fetch/README.md` §5, `packages/intersection/README.md`, `docs/timing-and-firing-contract.md` §26, the router README "Where route content lives", `docs/seam-apps.md` (town-archive). Verified against wcstack 4.36.0; the infinite-scroll example, the abort on a filter change and the link back to a row's fragment were run in Chromium, Firefox and WebKit. What says 4.24 needs that release; on 4.23 see the notes.
+A page with a long list: infinite scroll, a feed, a table of thousands of rows, a list the user comes back to. Sources: `docs/long-lists.md` (+ `.ja.md`), `packages/fetch/README.md` §5, `packages/intersection/README.md`, `docs/timing-and-firing-contract.md` §26, the router README "Where route content lives", `docs/seam-apps.md` (town-archive). Verified against wcstack 4.37.0; the infinite-scroll example, the abort on a filter change and the link back to a row's fragment were run in Chromium, Firefox and WebKit. What says 4.24 needs that release; on 4.23 see the notes.
 
 ## 1. What costs
 
@@ -2809,7 +2809,7 @@ Back restores the position by itself when the list still holds its rows. A link 
 
 # Screen and sensor APIs
 
-A page that uses what the device has: fullscreen, a small video window (Picture-in-Picture), the pointer lock, the screen's orientation, which way the phone points and how it moves, the share sheet, the contact picker, saved passwords, the eye dropper. Sources: `docs/device-apis.md` (+ `.ja.md`), the READMEs of `fullscreen`, `picture-in-picture`, `pointer-lock`, `screen-orientation`, `tilt`, `accelerometer`, `gyroscope`, `magnetometer`, `ambient-light-sensor`, `share`, `contacts`, `credential`, `eyedropper`, `permission`, `docs/timing-and-firing-contract.md` §8, §9, §16, §27. Written from the `stamp-rally` seam app. Verified against wcstack 4.36.0: the examples were run in Chromium, Firefox and WebKit; what is said about a phone was checked with stand-ins, not on a phone.
+A page that uses what the device has: fullscreen, a small video window (Picture-in-Picture), the pointer lock, the screen's orientation, which way the phone points and how it moves, the share sheet, the contact picker, saved passwords, the eye dropper. Sources: `docs/device-apis.md` (+ `.ja.md`), the READMEs of `fullscreen`, `picture-in-picture`, `pointer-lock`, `screen-orientation`, `tilt`, `accelerometer`, `gyroscope`, `magnetometer`, `ambient-light-sensor`, `share`, `contacts`, `credential`, `eyedropper`, `permission`, `docs/timing-and-firing-contract.md` §8, §9, §16, §27. Written from the `stamp-rally` seam app. Verified against wcstack 4.37.0: the examples were run in Chromium, Firefox and WebKit; what is said about a phone was checked with stand-ins, not on a phone.
 
 Three things hold for all of them: every one is missing on some device, every one that acts wants a tap, and none of them throws — a refusal is a value in `error` / `errorInfo`.
 
@@ -3151,6 +3151,7 @@ Each row applies to every release up to and including the one named. The workaro
 
 | Pinned at or below | What differs | Write instead |
 |---|---|---|
+| 4.36 | A command issued inside an event of the element is lost, or leaves the old failure, in the elements 4.36 did not cover — `start` in the last `tick` of a `repeat` / `once` run (`<wcs-timer>`, `<wcs-raf>`), `trigger` in `fired`, `save` in `loading`, `start` in `recorded`, a retry in `errorInfo` (4.36 covers fetch, websocket, wakelock, upload, credential, contacts, share, eyedropper, worker, sse, camera, `<wcs-listen>`). An exit issued while the browser still answers the fullscreen, pointer-lock or picture-in-picture request does nothing, nor does `<wcs-recorder>`'s `start` while the last recording stops; a clip is lost when the recorder leaves the page right after `stop`; `close(tag)` right after `notify` leaves a Service Worker notification open in Firefox; `loading` of `<wcs-geo>` / `<wcs-clipboard>` ends with the first of overlapping operations | Put the command off (`queueMicrotask(() => …)`); exit when `active` turns `true`; start the next recording when `recording` turns `false`, and keep the recorder in the page until `recorded`; close the notification when `shown` arrives; run one operation at a time |
 | 4.35 | A command issued inside an event of an I/O element (a retry in `$on`) leaves the old failure, and a stop there can leave a connection, a lock or a worker running; with `eventToken.errorInfo:` written before `errorInfo:` the bound path keeps the old failure too. `<wcs-camera>` comes on after a `stop` issued while the permission is asked, and `<wcs-listen>` loses a `start` right after a `stop`. Two tabs that save different text for one key answer each other without end. On a server, `bootstrapState()`'s options, the router's `<base>` and its layout files stay for the pages rendered later, and there is no `concurrent` | Put the command off (`queueMicrotask(() => …)`), and write the property before its `eventToken.`; stop the camera again when `active` turns `true`; start listening again when `listening` turns `false`; change the storage key with the shape; pass the same `bootstraps` to every render, and put the layout's template in the page |
 | 4.34 | Where the Navigation API is, `<wcs-router>` takes a `<form method="post">` under its basename as a route change and sends nothing; a `for:` / `if:` template built by JSX, a Vue template or `appendChild()` draws nothing without a word (no `[wcs/template-children]`); `@wcstack/server` keeps every render's state module and data in the process, shares one `src` state across renders on Bun, fails a relative `fetch()` on Bun and Deno, and throws in Cloudflare Workers | Prevent the submission and send it with `<wcs-fetch>` (or post outside the basename); build such a template from an HTML string; for a long-lived server process, pin 4.35 or later |
 | 4.33 | No word about 5.0: no `[wcs/v5-migration]` in the console, no `wcs/v5-migration` in the lint, and `<wcs-storage key="…">` does not warn; ten lint messages do not say what 5.0 does | Read `state-binding.md` §17 by eye and write its "for both" column: every form there is valid at any 4.x release that has the syntax (`storage-key` since 4.6) |
