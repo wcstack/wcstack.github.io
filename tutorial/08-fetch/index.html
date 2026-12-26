@@ -84,8 +84,8 @@
       <p lang="ja">ステップ6のページから始めます。<code>&lt;head&gt;</code>で、stateのパッケージの前にfetchのパッケージを読み込みます。stateは最後です — stateがバインディングをつなぐ前に、要素がすべて定義されるように。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">index.html — &lt;head&gt;</span><span class="tag"><span lang="en">new line</span><span lang="ja">1行追加</span></span></div>
-        <pre><code class="language-html" data-excerpt="shop/index.html">&lt;script type="module" src="https://esm.run/@wcstack/fetch@4/auto"&gt;&lt;/script&gt;
-&lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;</code></pre>
+        <pre><code class="language-html" data-excerpt="shop/index.html">&lt;script type="module" src="https://esm.run/@wcstack/fetch@5/auto"&gt;&lt;/script&gt;
+&lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;</code></pre>
       </div>
       <p lang="en">In the state, the <code>products</code> array goes away. Put a type comment above <code>export default</code>, and replace the array with <code>catalog</code>, <code>loading</code> and two getters:</p>
       <p lang="ja">stateからは<code>products</code>の配列がなくなります。<code>export default</code>の上に型のコメントを置き、配列を<code>catalog</code>・<code>loading</code>とgetter 2つに置き換えます。</p>
@@ -143,8 +143,8 @@ export default {
       <p lang="ja">応答の前は商品一覧が空なので、「No products match.」が出てしまいます。<code>catalogReady</code>は<code>catalog</code>がリストを持った時点で<code>true</code>になり、<code>hidden: catalogReady|not</code>はそれまでショップ全体を隠します。読み込み中の行は<code>loading</code>で逆のことをします。どちらにも、ちょうどよいときに実行するコードはいりません。それぞれstateから導いた値で、ページはそれに従います。</p>
 
       <h3><span lang="en">Tell the checker the shape</span><span lang="ja">検査器に形を教える</span></h3>
-      <p lang="en">In step 7 the checker knew <code>.name</code> because it could read the products in your state. Now they are in a file the checker never sees. The two comments say what will arrive: <code>@typedef</code> names the shape of one product, and <code>@type {Product[] | null}</code> says <code>catalog</code> holds a list of them, or <code>null</code>. These are standard JSDoc &mdash; VS Code understands them too &mdash; and they change nothing at runtime. They need <code>@wcstack/lint</code> 4.0.2 or later.</p>
-      <p lang="ja">ステップ7で検査器が<code>.name</code>を知っていたのは、stateの中の商品を読めたからです。商品は今、検査器が見ることのないファイルの中にあります。2つのコメントが、何が届くかを伝えます。<code>@typedef</code>が商品1つの形に名前を付け、<code>@type {Product[] | null}</code>が<code>catalog</code>はそのリストか<code>null</code>を持つと言います。標準のJSDocで(VS Codeも理解します)、実行時には何も変えません。<code>@wcstack/lint</code> 4.0.2以降が必要です。</p>
+      <p lang="en">In step 7 the checker knew <code>.name</code> because it could read the products in your state. Now they are in a file the checker never sees. The two comments say what will arrive: <code>@typedef</code> names the shape of one product, and <code>@type {Product[] | null}</code> says <code>catalog</code> holds a list of them, or <code>null</code>. These are standard JSDoc &mdash; VS Code understands them too &mdash; and they change nothing at runtime.</p>
+      <p lang="ja">ステップ7で検査器が<code>.name</code>を知っていたのは、stateの中の商品を読めたからです。商品は今、検査器が見ることのないファイルの中にあります。2つのコメントが、何が届くかを伝えます。<code>@typedef</code>が商品1つの形に名前を付け、<code>@type {Product[] | null}</code>が<code>catalog</code>はそのリストか<code>null</code>を持つと言います。標準のJSDocで(VS Codeも理解します)、実行時には何も変えません。</p>
 
       <div class="try">
         <span class="callout-label"><span lang="en">Try it</span><span lang="ja">やってみよう</span></span>
@@ -158,18 +158,16 @@ export default {
 
       <div class="mistake">
         <h3><span lang="en">Leaving out the type</span><span lang="ja">型を書かない</span></h3>
-        <p lang="en">The page runs the same without the <code>@type</code> line. The checker, though, now sees <code>catalog: null</code> and nothing else, and every field you read in a product card is unknown to it:</p>
-        <p lang="ja"><code>@type</code>の行がなくても、ページは同じように動きます。ただ検査器には<code>catalog: null</code>しか見えず、商品カードで読むフィールドはどれも知らないものになります。</p>
+        <p lang="en">The page runs the same without the <code>@type</code> line. The checker, though, now sees <code>catalog: null</code> and nothing else, so it cannot check any field you read in a product card, and says so:</p>
+        <p lang="ja"><code>@type</code>の行がなくても、ページは同じように動きます。ただ検査器には<code>catalog: null</code>しか見えず、商品カードで読むフィールドをどれも検査できません。それを知らせてきます。</p>
         <div class="code-block">
           <div class="code-header"><span class="filename">npx @wcstack/lint index.html</span></div>
-          <pre class="terminal">index.html:102:79 <span class="warn">warning</span> wcs/binding-path-missing Path ".stock" does not exist in the state definition (expanded: products.*.stock)
-index.html:103:37 <span class="warn">warning</span> wcs/binding-path-missing Path ".icon" does not exist in the state definition (expanded: products.*.icon)
-index.html:104:18 <span class="warn">warning</span> wcs/binding-path-missing Path ".name" does not exist in the state definition (expanded: products.*.name)
-<span class="dim">…</span>
-0 error(s), 7 warning(s), 0 info</pre>
+          <pre class="terminal">index.html:25:11 info wcs/path-dynamic-unknown The value of "products.*" (this.catalog) cannot be read statically, so the 7 paths bound under it are not checked. Give the key a JSDoc @type <span class="dim">…</span>
+
+0 error(s), 0 warning(s), 1 info</pre>
         </div>
-        <p lang="en">Seven warnings that are not mistakes hide the one that is. With the type, a typo such as <code>.nmae</code> is the only warning again.</p>
-        <p lang="ja">間違いではない7つの警告が、本当の間違い1つを隠してしまいます。型があれば、<code>.nmae</code>のような打ち間違いがまた唯一の警告になります。</p>
+        <p lang="en">“Not checked” means a typo such as <code>.nmae</code> passes in silence. With the type, it is a warning again.</p>
+        <p lang="ja">「検査していない」とは、<code>.nmae</code>のような打ち間違いが黙って通るということです。型があれば、それはまた警告になります。</p>
       </div>
 
       <div class="mistake">
@@ -194,8 +192,8 @@ index.html:104:18 <span class="warn">warning</span> wcs/binding-path-missing Pat
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/fetch@4/auto"&gt;&lt;/script&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/fetch@5/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 

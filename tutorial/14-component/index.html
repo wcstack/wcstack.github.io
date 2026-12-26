@@ -99,7 +99,7 @@ customElements.define("product-card", ProductCard);</code></pre>
       <p lang="ja"><code>&lt;head&gt;</code>で、ルーターの後に読み込みます。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">index.html — &lt;head&gt;</span><span class="tag"><span lang="en">new line</span><span lang="ja">1行追加</span></span></div>
-        <pre><code class="language-html" data-excerpt="app/index.html">&lt;script type="module" src="https://esm.run/@wcstack/router@4/auto"&gt;&lt;/script&gt;
+        <pre><code class="language-html" data-excerpt="app/index.html">&lt;script type="module" src="https://esm.run/@wcstack/router@5/auto"&gt;&lt;/script&gt;
 &lt;script type="module" src="product-card.js"&gt;&lt;/script&gt;</code></pre>
       </div>
       <p lang="en">In the catalog, replace the whole <code>&lt;article class="card"&gt;</code> of the row with one element:</p>
@@ -153,8 +153,16 @@ customElements.define("product-card", ProductCard);</code></pre>
 
       <div class="mistake">
         <h3><span lang="en">A typo inside the component</span><span lang="ja">部品の中の打ち間違い</span></h3>
-        <p lang="en">The checker reads your HTML, not the strings in your JavaScript: write <code>textContent: nmae</code> in <code>product-card.js</code> and <code>npx @wcstack/lint index.html</code> still reports nothing, while every card loses its name. The next step writes tests, which do see it.</p>
-        <p lang="ja">検査器が読むのはHTMLで、JavaScriptの中の文字列ではありません。<code>product-card.js</code>に<code>textContent: nmae</code>と書いても、<code>npx @wcstack/lint index.html</code>は何も報告せず、どのカードからも名前が消えます。次のステップで書くテストなら、これを見つけます。</p>
+        <p lang="en">Write <code>textContent: nmae</code> in <code>product-card.js</code> and every card loses its name. The checker follows the page's own scripts and reads the component's markup too, so <code>npx @wcstack/lint index.html</code> points into the other file:</p>
+        <p lang="ja"><code>product-card.js</code>に<code>textContent: nmae</code>と書くと、どのカードからも名前が消えます。検査器はページ自身のスクリプトをたどり、部品のマークアップも読むので、<code>npx @wcstack/lint index.html</code>は別のファイルの中を指します。</p>
+        <div class="code-block">
+          <div class="code-header"><span class="filename">npx @wcstack/lint index.html</span></div>
+          <pre class="terminal">product-card.js:17:56 <span class="warn">warning</span> wcs/binding-path-missing Path "nmae" in &lt;product-card&gt;'s template does not resolve <span class="dim">…</span> Did you mean "name"?
+
+0 error(s), 1 warning(s), 0 info</pre>
+        </div>
+        <p lang="en">What it can't tell is whether the button does its job, or whether a total is right. The next step writes tests, which can.</p>
+        <p lang="ja">検査器に分からないのは、ボタンが役目を果たすかや、合計が正しいかです。次のステップで書くテストなら、それを確かめられます。</p>
       </div>
     </section>
 
@@ -174,11 +182,11 @@ customElements.define("product-card", ProductCard);</code></pre>
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;base href="/"&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/fetch@4/auto"&gt;&lt;/script&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/storage@4/auto"&gt;&lt;/script&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/router@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/fetch@5/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/storage@5/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/router@5/auto"&gt;&lt;/script&gt;
   &lt;script type="module" src="product-card.js"&gt;&lt;/script&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
@@ -288,7 +296,7 @@ customElements.define("product-card", ProductCard);</code></pre>
 &lt;wcs-fetch url="https://wcstack.github.io/tutorial/data/products.json"
   data-wcs="value: catalog; loading: loading; error: loadError; trigger: reload"&gt;&lt;/wcs-fetch&gt;
 &lt;wcs-storage storage-key="little-roastery-cart"
-  data-wcs="value#init=element: savedCart"&gt;&lt;/wcs-storage&gt;
+  data-wcs="value: savedCart"&gt;&lt;/wcs-storage&gt;
 
 &lt;header class="shop-header"&gt;
   &lt;h1&gt;Little Roastery&lt;/h1&gt;

@@ -127,14 +127,8 @@ addToCart(event, index) {</code></pre>
 
       <div class="mistake">
         <h3><span lang="en">Starting the trigger at <code>true</code></span><span lang="ja">triggerを<code>true</code>で始める</span></h3>
-        <p lang="en"><code>reload: true</code> fires as soon as the binding is made, so the catalog is requested twice at startup. A trigger has no memory of what it was; any <code>true</code> it is given runs the request. The checker knows:</p>
-        <p lang="ja"><code>reload: true</code>はバインドした瞬間に発火するので、起動時に商品一覧を2回取りに行きます。triggerは前の値を覚えておらず、渡された<code>true</code>はどれもリクエストを実行します。検査器はこれを知っています。</p>
-        <div class="code-block">
-          <div class="code-header"><span class="filename">npx @wcstack/lint index.html</span></div>
-          <pre class="terminal">index.html:84:65 <span class="warn">warning</span> wcs/trigger-seeded-truthy The trigger-bound slot "reload" is seeded with true. trigger has no edge detection (any truthy write fires, and it bypasses manual), so it fires immediately at bind. Seed it with false
-
-0 error(s), 1 warning(s), 0 info</pre>
-        </div>
+        <p lang="en">It looks like a way to load at startup, and it does nothing: when the binding is made, the tag's own value comes first, so <code>reload</code> is <code>false</code> again before anything runs. You don't need it &mdash; a <code>&lt;wcs-fetch&gt;</code> with a <code>url</code> loads by itself. To load once more, assign <code>true</code> in a method, as <code>retry</code> does. (Up to 4.x it did fire, and the catalog was requested twice.)</p>
+        <p lang="ja">起動時に読み込む書き方に見えますが、何も起きません。バインドした時点ではタグ自身の値が先なので、何かが動く前に<code>reload</code>は<code>false</code>に戻ります。そもそも不要です。<code>url</code>のある<code>&lt;wcs-fetch&gt;</code>は自分で読み込みます。もう一度読み込むには、<code>retry</code>のように、メソッドの中で<code>true</code>を代入します。(4.xまでは発火し、商品一覧を2回取りに行っていました。)</p>
       </div>
     </section>
 
@@ -153,8 +147,8 @@ addToCart(event, index) {</code></pre>
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/fetch@4/auto"&gt;&lt;/script&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/fetch@5/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
