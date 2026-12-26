@@ -1,0 +1,260 @@
+/* 確定申告 下書きツールの画面のスタイル。CSP の style-src 'self' でも当たるよう、index.html にはインラインの style 要素も style 属性も置かない */
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --ink: #1f2933;
+  --muted: #5f6b7a;
+  --line: #d9dee5;
+  --accent: #1f6feb;
+  --accent-ink: #ffffff;
+  --ok: #1a7f37;
+  --warn: #b35c00;
+  --danger: #c62828;
+  --sum-bg: #eef3fb;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+}
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  padding: 20px 24px;
+}
+header h1 { margin: 0 0 4px; font-size: 22px; }
+header p { margin: 0; color: var(--muted); font-size: 13px; }
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 60px;
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);   /* 左: ステップナビと現在の結果 / 右: 現在のステップ */
+  gap: 20px;
+  align-items: start;
+}
+aside.summary { position: sticky; top: 16px; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } aside.summary { position: static; } }
+section.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+section.card h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+section.card h2 .step {
+  display: inline-grid;
+  place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+}
+.hint { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+section.card h3 {
+  margin: 18px 0 8px;
+  font-size: 14px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 4px;
+}
+section.card h3:first-of-type { margin-top: 6px; }
+.calc { font-weight: 500; font-size: 12.5px; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field-grid.three { grid-template-columns: 1fr 180px 130px; }
+.num-out { text-align: right; padding-right: 8px; font-variant-numeric: tabular-nums; }
+.medical-compare-note { margin-top: 10px; }   /* 上の入力欄と間を空ける */
+.check-row { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 4px 0 8px; }
+.check-row label, .radio-group.inline label { display: inline-flex; gap: 6px; align-items: baseline; cursor: pointer; }
+.radio-group.inline { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-bottom: 6px; }
+select { font: inherit; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; width: 100%; }
+.muted { color: var(--muted); }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table-wrap table { min-width: 520px; }
+.banner {
+  background: #fff7e6; border: 1px solid #f5c26b; color: #7a4b00;
+  border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px;
+}
+.banner strong { display: block; margin-bottom: 2px; }
+/* 起動するまでの案内は、起動すると state が hidden にする。保存の部品（<wcs-storage>）だけを読み込めなかったときは、
+   画面は動くのに入力が保存されないので、hidden でも出したままにする */
+body:has(wcs-storage:not(:defined)) .boot-notice { display: block; }
+/* 結果のうち転記に使えない部分（data-qualifier: 未確定・参考値）。薄くはしない（文字のコントラストが WCAG の基準を
+   下回る）。破線の枠で囲み、「未確定」「参考値」は実際の文字（.qualifier-mark / .qualifier-note）で置く
+   （CSS の content で出した文字は読み上げ・コピー・印刷で失われることがある）。納付・還付の金額は見出しの文字で示す */
+[data-qualifier]:not([data-qualifier=""]) { outline: 2px dashed var(--warn); outline-offset: 3px; }
+.statement-block { position: relative; }
+.statement-block[data-qualifier]:not([data-qualifier=""]) { margin-top: 18px; }
+.qualifier-mark {
+  position: absolute; top: -1.1em; right: 6px; z-index: 1; margin: 0;
+  padding: 0 6px; background: var(--card);
+  color: var(--warn); font-size: 12px; font-weight: 700; line-height: 1.4;
+}
+/* 左の結果欄: 金額は枠がラベルに重ならないよう間を空け、明細の小さな数字は枠ではなく破線の下線と小さな文字にする */
+.mini .amount[data-qualifier]:not([data-qualifier=""]) { margin-top: 6px; }
+.mini dd[data-qualifier]:not([data-qualifier=""]) {
+  outline: none;
+  text-decoration: underline dashed var(--warn) 2px; text-underline-offset: 4px;
+}
+/* 親の破線の下線はブロックの子にも引き継がれるので、引き継がれない inline-block を幅いっぱいにして次の行に置く */
+.mini dd .qualifier-note { display: inline-block; width: 100%; color: var(--warn); font-size: 11px; font-weight: 700; }
+.banner-close { display: block; margin: -4px 0 10px auto; font-size: 12px; padding: 2px 10px; }
+.summary-title { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.summary-title:focus { outline: 2px solid var(--accent); outline-offset: 2px; }   /* 知らせを閉じた後のフォーカスが見えるように */
+.privacy { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 6px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-weight: 600; font-size: 12.5px; color: var(--muted); }
+td.num, th.num { text-align: right; }
+/* 表の列幅 */
+th.col-no { width: 36px; }
+th.col-amount { width: 180px; }
+th.col-share { width: 70px; }
+th.col-income { width: 150px; }
+th.col-employee { width: 64px; }
+th.col-claimed { width: 76px; }
+th.col-deduction { width: 130px; }
+th.col-action { width: 44px; }
+yen-input, count-input { display: block; }
+input[type="text"], yen-input input, count-input input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+yen-input input, count-input input { text-align: right; font-variant-numeric: tabular-nums; }
+count-input input[type="text"] { display: block; width: 100px; margin-left: auto; }   /* input[type="text"] の width: 100% より優先 */
+/* 金額・人数として不正な入力（マイナス・小数・桁数超過など）。値は採用されず、直すまで表示が残る */
+yen-input input[aria-invalid="true"], count-input input[aria-invalid="true"] { border-color: var(--danger); background: #fff5f5; }
+yen-input .yen-input-error, count-input .count-input-error { display: block; margin-top: 2px; color: var(--danger); font-size: 12px; line-height: 1.4; text-align: left; }
+yen-input .yen-input-error:empty, count-input .count-input-error:empty { display: none; }
+input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #fff;
+  cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.icon { padding: 4px 8px; color: var(--danger); }
+button.danger { color: var(--danger); }
+.row-actions { display: flex; gap: 8px; margin-top: 10px; }
+.radio-group { display: grid; gap: 6px; }
+fieldset.radio-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.banner.danger { background: #fdecec; border-color: #f1a7a7; color: #8a1c1c; }
+.hint.warn { color: var(--warn); }
+.radio-group label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.radio-group small { color: var(--muted); }
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 8px 12px;
+  align-items: center;
+}
+.field-grid label { font-size: 14px; }
+.field-grid label small { display: block; color: var(--muted); font-size: 12px; }
+.subtotal {
+  display: flex; justify-content: space-between;
+  padding: 8px 6px 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.steps { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 4px; }
+.steps a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 10px; border-radius: 8px;
+  color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.steps a:hover { background: var(--sum-bg); }
+.steps a.active { background: var(--accent); color: var(--accent-ink); }
+.steps a .n {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--line); color: var(--ink); font-size: 12px; flex: none;
+}
+.steps a.active .n { background: #fff; color: var(--accent); }
+.mini { border-top: 1px solid var(--line); padding-top: 10px; }
+.mini .label { font-size: 12px; color: var(--muted); }
+.mini .amount { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mini .amount.refund { color: var(--ok); }
+.mini .amount.pay { color: var(--danger); }
+.mini dl { margin: 8px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mini dt { color: var(--muted); }
+.mini dd { margin: 0; text-align: right; }
+.step-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.step-nav .spacer { flex: 1; }
+.summary section.card { padding: 16px 18px; }
+/* 計算結果の明細（dt: 項目, dd: 金額。dd の後ろに「円」を付ける。単位のない dd は .no-unit） */
+dl.statement { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.statement dt { color: var(--muted); font-size: 13px; }
+.statement dt small { display: block; font-size: 11px; color: var(--muted); }
+.statement dd { margin: 0; text-align: right; }
+.statement dd::after { content: " 円"; font-size: 12px; color: var(--muted); }
+.statement dd.no-unit::after { content: none; }
+.statement.group { border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 8px; }
+.statement .total { font-weight: 700; font-size: 15px; color: var(--ink); }
+.statement.compact { gap: 3px 12px; }
+.statement.compact dt, .statement.compact dd { font-size: 12.5px; }
+.result {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--sum-bg);
+  text-align: center;
+}
+.result .label { font-size: 13px; color: var(--muted); }
+.result .amount { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.result.refund .amount { color: var(--ok); }
+.result.pay .amount { color: var(--danger); }
+.loss { color: var(--danger); }
+.notice {
+  font-size: 12px; color: var(--muted);
+  border-top: 1px solid var(--line);
+  margin-top: 12px; padding-top: 10px;
+}
+.error { color: var(--danger); font-size: 13px; }
+.toolbar { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.toolbar .status { color: var(--muted); font-size: 12px; }
+.toolbar .status .error { overflow-wrap: anywhere; }   /* 保存に失敗した理由は、ブラウザの文がそのまま入る（長い英文のことがある） */
+.toolbar button { flex: none; }
+.summary .toolbar { margin: 12px 0 0; }
+/* バックアップ: ファイル選択は label でボタン風に見せる（input はキーボード操作できるよう視覚的にだけ隠す） */
+.backup { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.backup .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.backup .buttons > * { font-size: 13px; }
+.file-button {
+  display: inline-block; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+  background: #fff; cursor: pointer; position: relative;
+}
+.file-button:focus-within { outline: 2px solid var(--accent); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.backup .status { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.dep-note { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+/* スマートフォン幅: ラベルと入力欄を縦に並べる（3列のグリッドはラベルが潰れるため） */
+@media (max-width: 600px) {
+  main { padding: 12px 10px 48px; }
+  section.card { padding: 14px 12px; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); gap: 4px 8px; }
+  .field-grid > label { margin-top: 6px; }
+  .field-grid.three { grid-template-columns: minmax(0, 1fr) auto; }
+  .field-grid.three > label { grid-column: 1 / -1; }
+  .field-grid.counts count-input input { margin-left: 0; }
+  section.card h3 { flex-wrap: wrap; }
+  .num-out { text-align: left; padding: 0; }
+  .check-row label { flex-wrap: wrap; }
+  .check-row label small { flex-basis: 100%; padding-left: 22px; }
+}

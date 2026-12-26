@@ -1,0 +1,1037 @@
+{
+  "schemaVersion": 2,
+  "kind": "application",
+  "manifestExtensions": {
+    "wcstack.application": {
+      "version": 2,
+      "stateSchema": {
+        "type": "object",
+        "properties": {
+          "storageError": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "operation": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "message"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "storageErrorDismissed": {
+            "type": "boolean"
+          },
+          "hasStorageError": {},
+          "storageErrorText": {},
+          "showStorageErrorNotice": {},
+          "backupMessage": {
+            "type": "string"
+          },
+          "restoreMessage": {
+            "type": "string"
+          },
+          "hasRestoreMessage": {},
+          "incomeTotal": {},
+          "expenseTotal": {},
+          "appliedExpenses": {},
+          "isHomeWorkerRaised": {},
+          "expensesCaption": {},
+          "isWhite": {},
+          "profitBeforeBlue": {},
+          "actualProfit": {},
+          "familyEmployeeDeduction": {},
+          "flaggedFamilyEmployees": {},
+          "hasFamilyEmployeeMismatch": {},
+          "hasSpouseEmployeeMismatch": {},
+          "blueDeduction": {},
+          "businessIncome": {},
+          "isLoss": {},
+          "totalIncome": {},
+          "basicDeduction": {},
+          "lifeInsurance": {},
+          "lifeGeneralDeduction": {},
+          "lifeCareDeduction": {},
+          "lifePensionDeduction": {},
+          "lifeInsuranceDeduction": {},
+          "earthquakeDeduction": {},
+          "spouse": {},
+          "spouseKind": {},
+          "spouseDeduction": {},
+          "spouseLabel": {},
+          "usesSpouseIncome": {},
+          "spouseNote": {
+            "type": "string",
+            "enum": [
+              "「配偶者は事業専従者」にチェックがありますが、「生計を一にする配偶者がいる」にチェックがありません。配偶者がいる場合はチェックし、いない場合は「配偶者は事業専従者」のチェックを外してください。",
+              "本人の合計所得金額が 1,000万円を超えるため対象外です。",
+              "配偶者がいる場合はチェックしてください。",
+              "配偶者が事業専従者のため、配偶者控除・配偶者特別控除とも対象外です。",
+              "配偶者の合計所得 62万円以下 → 配偶者控除",
+              "配偶者の合計所得 62万円超 133万円以下 → 配偶者特別控除",
+              "配偶者の合計所得金額が 133万円を超えるため対象外です。"
+            ]
+          },
+          "hasYoungDependent": {},
+          "dependentsDeduction": {},
+          "personalDeduction": {},
+          "personalNote": {},
+          "workingStudentDeduction": {},
+          "workingStudentNote": {},
+          "disabilityDeduction": {},
+          "medicalThreshold": {},
+          "medicalDeduction": {},
+          "isMedical": {},
+          "isSelfMed": {},
+          "usesOtcAmounts": {},
+          "hasBothMedicalInputs": {},
+          "medicalOptionDeduction": {},
+          "selfMedOptionDeduction": {},
+          "medicalOptionNote": {},
+          "selfMedOptionNote": {},
+          "donationDeduction": {},
+          "deductionTotal": {},
+          "taxableIncome": {},
+          "taxRateLabel": {},
+          "incomeTax": {},
+          "appliedTaxCredits": {},
+          "unusedTaxCredits": {},
+          "hasUnusedTaxCredits": {},
+          "baseIncomeTax": {},
+          "reconstructionTax": {},
+          "totalTax": {},
+          "settlement": {},
+          "declaredTax": {},
+          "isRefund": {},
+          "paymentAmount": {},
+          "refundAmount": {},
+          "effectiveRate": {},
+          "pendingFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {},
+                "step": {}
+              },
+              "required": [
+                "name",
+                "step"
+              ]
+            }
+          },
+          "pendingInputs": {},
+          "hasPendingInputs": {},
+          "pendingInputsText": {},
+          "firstPendingStep": {},
+          "inconsistencies": {},
+          "hasInconsistencies": {},
+          "inconsistenciesText": {},
+          "spouseStatusNote": {},
+          "disabilityCount": {},
+          "disabilityFamilyCount": {},
+          "disabilityCandidates": {},
+          "disabilityCountNote": {},
+          "disabilityLivingNote": {},
+          "confirmations": {},
+          "hasConfirmations": {},
+          "confirmationsText": {},
+          "isExtremeIncome": {},
+          "isOutOfScope": {},
+          "scopeReason": {
+            "type": "string",
+            "enum": [
+              "",
+              "事業所得以外の所得があるため、このツールの対象範囲外です。",
+              "外国税額控除・災害減免額・純損失の繰越控除などは、このツールでは扱えません。",
+              "所得が 3億3,000万円を超えるため、令和7年分からの追加課税（ミニマムタックス）の対象になる可能性があり、このツールでは扱えません。"
+            ]
+          },
+          "incomeQualifier": {},
+          "deductionsQualifier": {},
+          "taxQualifier": {},
+          "resultQualifier": {},
+          "summaryQualifier": {},
+          "incomeLabel": {},
+          "businessIncomeCaption": {},
+          "snapshot": {
+            "type": "object",
+            "properties": {
+              "filingType": {
+                "type": "string",
+                "enum": [
+                  "blue10",
+                  "blue55",
+                  "blue65",
+                  "white"
+                ]
+              },
+              "hasOtherIncome": {
+                "type": "boolean"
+              },
+              "hasUnsupportedItems": {
+                "type": "boolean"
+              },
+              "isHomeWorker": {
+                "type": "boolean"
+              },
+              "otherFamilyEmployees": {
+                "type": "number"
+              },
+              "socialInsurance": {
+                "type": "number"
+              },
+              "smallBusinessMutual": {
+                "type": "number"
+              },
+              "lifeNewGeneral": {
+                "type": "number"
+              },
+              "lifeOldGeneral": {
+                "type": "number"
+              },
+              "lifeCare": {
+                "type": "number"
+              },
+              "lifeNewPension": {
+                "type": "number"
+              },
+              "lifeOldPension": {
+                "type": "number"
+              },
+              "earthquakePremium": {
+                "type": "number"
+              },
+              "oldLongTermPremium": {
+                "type": "number"
+              },
+              "hasSpouse": {
+                "type": "boolean"
+              },
+              "spouseIncome": {
+                "type": "number"
+              },
+              "spouseElderly": {
+                "type": "boolean"
+              },
+              "spouseFamilyEmployee": {
+                "type": "boolean"
+              },
+              "personalStatus": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "singleParent",
+                  "widow"
+                ]
+              },
+              "workingStudent": {
+                "type": "boolean"
+              },
+              "disabilityGeneral": {
+                "type": "number"
+              },
+              "disabilitySpecial": {
+                "type": "number"
+              },
+              "disabilitySpecialLiving": {
+                "type": "number"
+              },
+              "medicalMode": {
+                "type": "string",
+                "enum": [
+                  "medical",
+                  "none",
+                  "selfMed"
+                ]
+              },
+              "medicalPaid": {
+                "type": "number"
+              },
+              "medicalReimbursed": {
+                "type": "number"
+              },
+              "otcPaid": {
+                "type": "number"
+              },
+              "otcReimbursed": {
+                "type": "number"
+              },
+              "otcQualified": {
+                "type": "boolean"
+              },
+              "donation": {
+                "type": "number"
+              },
+              "otherDeductions": {
+                "type": "number"
+              },
+              "taxCredits": {
+                "type": "number"
+              },
+              "withholding": {
+                "type": "number"
+              },
+              "prepaidTax": {
+                "type": "number"
+              },
+              "incomes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "draft": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount",
+                    "draft"
+                  ]
+                }
+              },
+              "expenses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "draft": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "amount",
+                    "draft"
+                  ]
+                }
+              },
+              "dependents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "elderlyLiving",
+                        "elderlyOther",
+                        "general",
+                        "specific",
+                        "teen",
+                        "young"
+                      ]
+                    },
+                    "income": {
+                      "type": "number"
+                    },
+                    "familyEmployee": {
+                      "type": "boolean"
+                    },
+                    "claimedByOther": {
+                      "type": "boolean"
+                    },
+                    "draft": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "income",
+                    "familyEmployee",
+                    "claimedByOther",
+                    "draft"
+                  ]
+                }
+              },
+              "drafts": {
+                "type": "object",
+                "properties": {
+                  "otherFamilyEmployees": {
+                    "type": "string"
+                  },
+                  "socialInsurance": {
+                    "type": "string"
+                  },
+                  "smallBusinessMutual": {
+                    "type": "string"
+                  },
+                  "lifeNewGeneral": {
+                    "type": "string"
+                  },
+                  "lifeOldGeneral": {
+                    "type": "string"
+                  },
+                  "lifeCare": {
+                    "type": "string"
+                  },
+                  "lifeNewPension": {
+                    "type": "string"
+                  },
+                  "lifeOldPension": {
+                    "type": "string"
+                  },
+                  "earthquakePremium": {
+                    "type": "string"
+                  },
+                  "oldLongTermPremium": {
+                    "type": "string"
+                  },
+                  "spouseIncome": {
+                    "type": "string"
+                  },
+                  "disabilityGeneral": {
+                    "type": "string"
+                  },
+                  "disabilitySpecial": {
+                    "type": "string"
+                  },
+                  "disabilitySpecialLiving": {
+                    "type": "string"
+                  },
+                  "medicalPaid": {
+                    "type": "string"
+                  },
+                  "medicalReimbursed": {
+                    "type": "string"
+                  },
+                  "otcPaid": {
+                    "type": "string"
+                  },
+                  "otcReimbursed": {
+                    "type": "string"
+                  },
+                  "donation": {
+                    "type": "string"
+                  },
+                  "otherDeductions": {
+                    "type": "string"
+                  },
+                  "taxCredits": {
+                    "type": "string"
+                  },
+                  "withholding": {
+                    "type": "string"
+                  },
+                  "prepaidTax": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "otherFamilyEmployees",
+                  "socialInsurance",
+                  "smallBusinessMutual",
+                  "lifeNewGeneral",
+                  "lifeOldGeneral",
+                  "lifeCare",
+                  "lifeNewPension",
+                  "lifeOldPension",
+                  "earthquakePremium",
+                  "oldLongTermPremium",
+                  "spouseIncome",
+                  "disabilityGeneral",
+                  "disabilitySpecial",
+                  "disabilitySpecialLiving",
+                  "medicalPaid",
+                  "medicalReimbursed",
+                  "otcPaid",
+                  "otcReimbursed",
+                  "donation",
+                  "otherDeductions",
+                  "taxCredits",
+                  "withholding",
+                  "prepaidTax"
+                ]
+              }
+            },
+            "required": [
+              "filingType",
+              "hasOtherIncome",
+              "hasUnsupportedItems",
+              "isHomeWorker",
+              "otherFamilyEmployees",
+              "socialInsurance",
+              "smallBusinessMutual",
+              "lifeNewGeneral",
+              "lifeOldGeneral",
+              "lifeCare",
+              "lifeNewPension",
+              "lifeOldPension",
+              "earthquakePremium",
+              "oldLongTermPremium",
+              "hasSpouse",
+              "spouseIncome",
+              "spouseElderly",
+              "spouseFamilyEmployee",
+              "personalStatus",
+              "workingStudent",
+              "disabilityGeneral",
+              "disabilitySpecial",
+              "disabilitySpecialLiving",
+              "medicalMode",
+              "medicalPaid",
+              "medicalReimbursed",
+              "otcPaid",
+              "otcReimbursed",
+              "otcQualified",
+              "donation",
+              "otherDeductions",
+              "taxCredits",
+              "withholding",
+              "prepaidTax",
+              "incomes",
+              "expenses",
+              "dependents",
+              "drafts"
+            ]
+          },
+          "filingType": {
+            "type": "string",
+            "enum": [
+              "blue10",
+              "blue55",
+              "blue65",
+              "white"
+            ]
+          },
+          "hasOtherIncome": {
+            "type": "boolean"
+          },
+          "hasUnsupportedItems": {
+            "type": "boolean"
+          },
+          "isHomeWorker": {
+            "type": "boolean"
+          },
+          "otherFamilyEmployees": {
+            "type": "number"
+          },
+          "socialInsurance": {
+            "type": "number"
+          },
+          "smallBusinessMutual": {
+            "type": "number"
+          },
+          "lifeNewGeneral": {
+            "type": "number"
+          },
+          "lifeOldGeneral": {
+            "type": "number"
+          },
+          "lifeCare": {
+            "type": "number"
+          },
+          "lifeNewPension": {
+            "type": "number"
+          },
+          "lifeOldPension": {
+            "type": "number"
+          },
+          "earthquakePremium": {
+            "type": "number"
+          },
+          "oldLongTermPremium": {
+            "type": "number"
+          },
+          "hasSpouse": {
+            "type": "boolean"
+          },
+          "spouseIncome": {
+            "type": "number"
+          },
+          "spouseElderly": {
+            "type": "boolean"
+          },
+          "spouseFamilyEmployee": {
+            "type": "boolean"
+          },
+          "personalStatus": {
+            "type": "string",
+            "enum": [
+              "none",
+              "singleParent",
+              "widow"
+            ]
+          },
+          "workingStudent": {
+            "type": "boolean"
+          },
+          "disabilityGeneral": {
+            "type": "number"
+          },
+          "disabilitySpecial": {
+            "type": "number"
+          },
+          "disabilitySpecialLiving": {
+            "type": "number"
+          },
+          "medicalMode": {
+            "type": "string",
+            "enum": [
+              "medical",
+              "none",
+              "selfMed"
+            ]
+          },
+          "medicalPaid": {
+            "type": "number"
+          },
+          "medicalReimbursed": {
+            "type": "number"
+          },
+          "otcPaid": {
+            "type": "number"
+          },
+          "otcReimbursed": {
+            "type": "number"
+          },
+          "otcQualified": {
+            "type": "boolean"
+          },
+          "donation": {
+            "type": "number"
+          },
+          "otherDeductions": {
+            "type": "number"
+          },
+          "taxCredits": {
+            "type": "number"
+          },
+          "withholding": {
+            "type": "number"
+          },
+          "prepaidTax": {
+            "type": "number"
+          },
+          "incomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "draft": {
+                  "type": "string"
+                },
+                "share": {},
+                "name": {},
+                "labelName": {},
+                "amountName": {},
+                "removeName": {}
+              },
+              "required": [
+                "id",
+                "label",
+                "amount",
+                "draft"
+              ]
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "draft": {
+                  "type": "string"
+                },
+                "share": {},
+                "name": {},
+                "labelName": {},
+                "amountName": {},
+                "removeName": {}
+              },
+              "required": [
+                "id",
+                "label",
+                "amount",
+                "draft"
+              ]
+            }
+          },
+          "dependents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "elderlyLiving",
+                    "elderlyOther",
+                    "general",
+                    "specific",
+                    "teen",
+                    "young"
+                  ]
+                },
+                "income": {
+                  "type": "number"
+                },
+                "familyEmployee": {
+                  "type": "boolean"
+                },
+                "claimedByOther": {
+                  "type": "boolean"
+                },
+                "draft": {
+                  "type": "string"
+                },
+                "status": {},
+                "deduction": {},
+                "usesIncome": {},
+                "note": {},
+                "youngDependent": {},
+                "kindName": {},
+                "incomeName": {},
+                "employeeName": {},
+                "claimedName": {},
+                "removeName": {}
+              },
+              "required": [
+                "id",
+                "kind",
+                "income",
+                "familyEmployee",
+                "claimedByOther",
+                "draft"
+              ]
+            }
+          },
+          "drafts": {
+            "type": "object",
+            "properties": {
+              "otherFamilyEmployees": {
+                "type": "string"
+              },
+              "socialInsurance": {
+                "type": "string"
+              },
+              "smallBusinessMutual": {
+                "type": "string"
+              },
+              "lifeNewGeneral": {
+                "type": "string"
+              },
+              "lifeOldGeneral": {
+                "type": "string"
+              },
+              "lifeCare": {
+                "type": "string"
+              },
+              "lifeNewPension": {
+                "type": "string"
+              },
+              "lifeOldPension": {
+                "type": "string"
+              },
+              "earthquakePremium": {
+                "type": "string"
+              },
+              "oldLongTermPremium": {
+                "type": "string"
+              },
+              "spouseIncome": {
+                "type": "string"
+              },
+              "disabilityGeneral": {
+                "type": "string"
+              },
+              "disabilitySpecial": {
+                "type": "string"
+              },
+              "disabilitySpecialLiving": {
+                "type": "string"
+              },
+              "medicalPaid": {
+                "type": "string"
+              },
+              "medicalReimbursed": {
+                "type": "string"
+              },
+              "otcPaid": {
+                "type": "string"
+              },
+              "otcReimbursed": {
+                "type": "string"
+              },
+              "donation": {
+                "type": "string"
+              },
+              "otherDeductions": {
+                "type": "string"
+              },
+              "taxCredits": {
+                "type": "string"
+              },
+              "withholding": {
+                "type": "string"
+              },
+              "prepaidTax": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "otherFamilyEmployees",
+              "socialInsurance",
+              "smallBusinessMutual",
+              "lifeNewGeneral",
+              "lifeOldGeneral",
+              "lifeCare",
+              "lifeNewPension",
+              "lifeOldPension",
+              "earthquakePremium",
+              "oldLongTermPremium",
+              "spouseIncome",
+              "disabilityGeneral",
+              "disabilitySpecial",
+              "disabilitySpecialLiving",
+              "medicalPaid",
+              "medicalReimbursed",
+              "otcPaid",
+              "otcReimbursed",
+              "donation",
+              "otherDeductions",
+              "taxCredits",
+              "withholding",
+              "prepaidTax"
+            ]
+          },
+          "yearLabel": {
+            "type": "string"
+          },
+          "routeName": {
+            "type": "string"
+          },
+          "navigateUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stepIndex": {},
+          "isFirstStep": {},
+          "isLastStep": {},
+          "isStepType": {},
+          "isStepIncome": {},
+          "isStepExpenses": {},
+          "isStepDeductions": {},
+          "isStepPaid": {},
+          "isStepResult": {},
+          "isNotFound": {}
+        },
+        "required": [
+          "storageError",
+          "storageErrorDismissed",
+          "hasStorageError",
+          "storageErrorText",
+          "showStorageErrorNotice",
+          "backupMessage",
+          "restoreMessage",
+          "hasRestoreMessage",
+          "incomeTotal",
+          "expenseTotal",
+          "appliedExpenses",
+          "isHomeWorkerRaised",
+          "expensesCaption",
+          "isWhite",
+          "profitBeforeBlue",
+          "actualProfit",
+          "familyEmployeeDeduction",
+          "flaggedFamilyEmployees",
+          "hasFamilyEmployeeMismatch",
+          "hasSpouseEmployeeMismatch",
+          "blueDeduction",
+          "businessIncome",
+          "isLoss",
+          "totalIncome",
+          "basicDeduction",
+          "lifeInsurance",
+          "lifeGeneralDeduction",
+          "lifeCareDeduction",
+          "lifePensionDeduction",
+          "lifeInsuranceDeduction",
+          "earthquakeDeduction",
+          "spouse",
+          "spouseKind",
+          "spouseDeduction",
+          "spouseLabel",
+          "usesSpouseIncome",
+          "spouseNote",
+          "hasYoungDependent",
+          "dependentsDeduction",
+          "personalDeduction",
+          "personalNote",
+          "workingStudentDeduction",
+          "workingStudentNote",
+          "disabilityDeduction",
+          "medicalThreshold",
+          "medicalDeduction",
+          "isMedical",
+          "isSelfMed",
+          "usesOtcAmounts",
+          "hasBothMedicalInputs",
+          "medicalOptionDeduction",
+          "selfMedOptionDeduction",
+          "medicalOptionNote",
+          "selfMedOptionNote",
+          "donationDeduction",
+          "deductionTotal",
+          "taxableIncome",
+          "taxRateLabel",
+          "incomeTax",
+          "appliedTaxCredits",
+          "unusedTaxCredits",
+          "hasUnusedTaxCredits",
+          "baseIncomeTax",
+          "reconstructionTax",
+          "totalTax",
+          "settlement",
+          "declaredTax",
+          "isRefund",
+          "paymentAmount",
+          "refundAmount",
+          "effectiveRate",
+          "pendingFields",
+          "pendingInputs",
+          "hasPendingInputs",
+          "pendingInputsText",
+          "firstPendingStep",
+          "inconsistencies",
+          "hasInconsistencies",
+          "inconsistenciesText",
+          "spouseStatusNote",
+          "disabilityCount",
+          "disabilityFamilyCount",
+          "disabilityCandidates",
+          "disabilityCountNote",
+          "disabilityLivingNote",
+          "confirmations",
+          "hasConfirmations",
+          "confirmationsText",
+          "isExtremeIncome",
+          "isOutOfScope",
+          "scopeReason",
+          "incomeQualifier",
+          "deductionsQualifier",
+          "taxQualifier",
+          "resultQualifier",
+          "summaryQualifier",
+          "incomeLabel",
+          "businessIncomeCaption",
+          "snapshot",
+          "filingType",
+          "hasOtherIncome",
+          "hasUnsupportedItems",
+          "isHomeWorker",
+          "otherFamilyEmployees",
+          "socialInsurance",
+          "smallBusinessMutual",
+          "lifeNewGeneral",
+          "lifeOldGeneral",
+          "lifeCare",
+          "lifeNewPension",
+          "lifeOldPension",
+          "earthquakePremium",
+          "oldLongTermPremium",
+          "hasSpouse",
+          "spouseIncome",
+          "spouseElderly",
+          "spouseFamilyEmployee",
+          "personalStatus",
+          "workingStudent",
+          "disabilityGeneral",
+          "disabilitySpecial",
+          "disabilitySpecialLiving",
+          "medicalMode",
+          "medicalPaid",
+          "medicalReimbursed",
+          "otcPaid",
+          "otcReimbursed",
+          "otcQualified",
+          "donation",
+          "otherDeductions",
+          "taxCredits",
+          "withholding",
+          "prepaidTax",
+          "incomes",
+          "expenses",
+          "dependents",
+          "drafts",
+          "yearLabel",
+          "routeName",
+          "navigateUrl",
+          "stepIndex",
+          "isFirstStep",
+          "isLastStep",
+          "isStepType",
+          "isStepIncome",
+          "isStepExpenses",
+          "isStepDeductions",
+          "isStepPaid",
+          "isStepResult",
+          "isNotFound"
+        ]
+      },
+      "stateSource": "state.js"
+    }
+  }
+}
