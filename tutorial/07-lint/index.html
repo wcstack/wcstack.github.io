@@ -98,7 +98,7 @@
       <div class="code-block">
         <div class="code-header"><span class="filename">terminal</span></div>
         <pre class="terminal"><span class="prompt">$ </span>npx @wcstack/lint index.html
-index.html:97:18 <span class="warn">warning</span> wcs/binding-path-missing Path ".nmae" does not exist in the state definition (expanded: products.*.nmae)
+index.html:97:18 <span class="warn">warning</span> wcs/binding-path-missing Path ".nmae" does not exist in the state definition (expanded: products.*.nmae). Did you mean "name"?
 
 0 error(s), 1 warning(s), 0 info</pre>
       </div>
@@ -117,20 +117,17 @@ index.html:99:39 <span class="err">error</span> wcs/filter-unknown Filter "money
       <p lang="ja">48個の組み込みフィルタは<a href="../../state/#filters">stateのページ</a>に一覧があります。</p>
 
       <h3><span lang="en">3. <code>push</code> instead of a new array</span><span lang="ja">3. 新しい配列の代わりに<code>push</code></span></h3>
-      <p lang="en">In <code>addToCart</code>, change <code>this.cart = this.cart.concat(</code> to <code>this.cart.push(</code>. In the browser, “Add to cart” now does nothing the first time you add a product. The checker reports an error, and three warnings after it:</p>
-      <p lang="ja"><code>addToCart</code>の<code>this.cart = this.cart.concat(</code>を<code>this.cart.push(</code>に変えます。ブラウザでは、商品を初めて入れるときの「Add to cart」が何も起こさなくなります。検査器はエラーを1つと、それに続く警告を3つ出します。</p>
+      <p lang="en">In <code>addToCart</code>, change <code>this.cart = this.cart.concat(</code> to <code>this.cart.push(</code>. In the browser, “Add to cart” now does nothing the first time you add a product. Nothing appears in the console either. The checker reports an error:</p>
+      <p lang="ja"><code>addToCart</code>の<code>this.cart = this.cart.concat(</code>を<code>this.cart.push(</code>に変えます。ブラウザでは、商品を初めて入れるときの「Add to cart」が何も起こさなくなります。コンソールにも何も出ません。検査器はエラーを出します。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">terminal</span></div>
         <pre class="terminal"><span class="prompt">$ </span>npx @wcstack/lint index.html
 index.html:59:11 <span class="err">error</span> wcs/array-mutation Destructive array method "push" does not trigger a reactive update (re-assigning the same reference does not reflect added/removed elements either). Use a non-destructive method with reassignment (e.g. this.cart = this.cart.concat(item)).
-index.html:117:40 <span class="warn">warning</span> wcs/binding-path-missing Path ".name" does not exist in the state definition (expanded: cart.*.name)
-index.html:120:98 <span class="warn">warning</span> wcs/binding-path-missing Path ".quantity" does not exist in the state definition (expanded: cart.*.quantity)
-index.html:121:24 <span class="warn">warning</span> wcs/binding-path-missing Path ".quantity" does not exist in the state definition (expanded: cart.*.quantity)
 
-1 error(s), 3 warning(s), 0 info</pre>
+1 error(s), 0 warning(s), 0 info</pre>
       </div>
-      <p lang="en">Fix the error first: the warnings come from the same line. <code>cart</code> starts as an empty array, and the checker learned what a cart line looks like &mdash; <code>name</code>, <code>quantity</code>, … &mdash; from the object you passed to <code>concat</code>. Without that assignment it no longer knows the shape of a line. Put the <code>concat</code> back and all four go away.</p>
-      <p lang="ja">先にエラーを直します。警告は同じ行から来ています。<code>cart</code>は空の配列から始まるので、検査器はカートの行の形(<code>name</code>、<code>quantity</code>など)を、<code>concat</code>に渡したオブジェクトから知っていました。その代入が無くなると、行の形が分からなくなります。<code>concat</code>に戻せば、4つとも消えます。</p>
+      <p lang="en"><code>push</code> changes the array in place: <code>cart</code> is still the same array, so nothing was assigned and nothing is drawn again. <code>concat</code> returns a new array, and assigning it is what the page hears. Put the <code>concat</code> back and the error goes away.</p>
+      <p lang="ja"><code>push</code>は配列をその場で変えます。<code>cart</code>は同じ配列のままなので、何も代入されておらず、何も描き直されません。<code>concat</code>は新しい配列を返し、それを代入することがページに伝わります。<code>concat</code>に戻せば、エラーは消えます。</p>
 
       <div class="note">
         <span class="callout-label"><span lang="en">Same codes, both sides</span><span lang="ja">両側で同じコード</span></span>

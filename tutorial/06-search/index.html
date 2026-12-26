@@ -158,9 +158,9 @@ get matchCount() {
       </div>
 
       <div class="mistake">
-        <h3><span lang="en">Numbers from inputs are strings</span><span lang="ja">入力から来る数値は文字列</span></h3>
-        <p lang="en"><code>value:</code> always writes a string. Bind a quantity box with <code>value: qty</code> and you get <code>"2"</code> &mdash; and <code>"2" + 1</code> is <code>"21"</code>. For numbers, bind <code>valueAsNumber: qty</code>, or convert on the way in with an input filter on the left side: <code>value|number: qty</code>.</p>
-        <p lang="ja"><code>value:</code>が書き込むのは常に文字列です。数量の欄を<code>value: qty</code>でバインドすると<code>"2"</code>が入り、<code>"2" + 1</code>は<code>"21"</code>になります。数値は<code>valueAsNumber: qty</code>でバインドするか、左辺に入力フィルタを付けて入口で変換します(<code>value|number: qty</code>)。</p>
+        <h3><span lang="en">Expecting a number from any input</span><span lang="ja">どの入力からも数値が来ると思う</span></h3>
+        <p lang="en"><code>value:</code> on a text box, a slider or a <code>&lt;select&gt;</code> writes a string. Bind a quantity slider with <code>value: qty</code> and you get <code>"2"</code> &mdash; and <code>"2" + 1</code> is <code>"21"</code>. Convert on the way in, with an input filter on the left side: <code>value|number: qty</code>. The exception is <code>&lt;input type="number"&gt;</code>: since 5.0 its <code>value:</code> writes a number by itself, and <code>null</code> while the box is empty.</p>
+        <p lang="ja">テキストの欄・スライダー・<code>&lt;select&gt;</code>の<code>value:</code>が書き込むのは文字列です。数量のスライダーを<code>value: qty</code>でバインドすると<code>"2"</code>が入り、<code>"2" + 1</code>は<code>"21"</code>になります。左辺に入力フィルタを付けて、入口で変換します(<code>value|number: qty</code>)。例外は<code>&lt;input type="number"&gt;</code>です。5.0から、その<code>value:</code>はそのままで数値を書き、欄が空の間は<code>null</code>を書きます。</p>
       </div>
     </section>
 
@@ -179,7 +179,7 @@ get matchCount() {
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 

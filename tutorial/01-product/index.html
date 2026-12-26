@@ -78,7 +78,7 @@
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 
@@ -124,8 +124,8 @@
       <h2><span lang="en">How it works</span><span lang="ja">しくみ</span></h2>
 
       <h3><span lang="en">One script tag</span><span lang="ja">scriptタグ1つ</span></h3>
-      <p lang="en"><code>&lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;</code> defines the <code>&lt;wcs-state&gt;</code> element, and that is all the setup there is: no initialization call, no bundler, no configuration. <code>@4</code> keeps the page on version 4 when a later major version is released.</p>
-      <p lang="ja"><code>&lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;</code>が<code>&lt;wcs-state&gt;</code>要素を定義します。準備はこれだけです。初期化の呼び出しも、バンドラも、設定もいりません。<code>@4</code>は、この先メジャーバージョンが上がっても、ページをバージョン4にとどめます。</p>
+      <p lang="en"><code>&lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;</code> defines the <code>&lt;wcs-state&gt;</code> element, and that is all the setup there is: no initialization call, no bundler, no configuration. <code>@4</code> keeps the page on version 4 when a later major version is released.</p>
+      <p lang="ja"><code>&lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;</code>が<code>&lt;wcs-state&gt;</code>要素を定義します。準備はこれだけです。初期化の呼び出しも、バンドラも、設定もいりません。<code>@4</code>は、この先メジャーバージョンが上がっても、ページをバージョン4にとどめます。</p>
 
       <h3><span lang="en">The state lives in <code>&lt;wcs-state&gt;</code></span><span lang="ja">stateは<code>&lt;wcs-state&gt;</code>の中に</span></h3>
       <p lang="en">The object that the inner <code>&lt;script type="module"&gt;</code> exports by default becomes the state: <code>product</code>, <code>cartCount</code> and the method <code>addToCart</code>. A page has one state tree, and every binding on the page reads from it.</p>

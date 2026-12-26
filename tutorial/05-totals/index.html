@@ -164,7 +164,7 @@ get total() {
         <p lang="ja"><code>{{ subtotal + shipping }}</code>は式ではありません。バインディングが受け取るのはパスとフィルタだけなので、これは<code>subtotal + shipping</code>という名前の(存在しない)パスとして読まれます。検査器が指摘します。直し方は<code>total</code>のようなgetterを書くことです。</p>
         <div class="code-block">
           <div class="code-header"><span class="filename">npx @wcstack/lint index.html</span></div>
-          <pre class="terminal"><span class="warn">warning</span> wcs/binding-path-missing Path "subtotal + shipping" does not exist in the state definition</pre>
+          <pre class="terminal"><span class="err">error</span> wcs/binding-expression A binding takes a path and filters, not an expression: "subtotal + shipping" is not evaluated, it is looked up as a path of that name. Write a getter in the state that computes the value, and bind the getter's name</pre>
         </div>
       </div>
 
@@ -190,7 +190,7 @@ get total() {
   &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
   &lt;title&gt;Little Roastery&lt;/title&gt;
   &lt;link rel="stylesheet" href="https://wcstack.github.io/tutorial/shop.css"&gt;
-  &lt;script type="module" src="https://esm.run/@wcstack/state@4/auto"&gt;&lt;/script&gt;
+  &lt;script type="module" src="https://esm.run/@wcstack/state@5/auto"&gt;&lt;/script&gt;
 &lt;/head&gt;
 &lt;body&gt;
 

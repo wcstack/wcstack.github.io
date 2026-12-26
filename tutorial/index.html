@@ -187,7 +187,7 @@
             <span class="title"><span lang="en">Keep the cart across reloads</span><span lang="ja">再読み込みしてもカートを残す</span></span>
             <span class="desc" lang="en">Bind a getter that reads every line, and let the stored cart win at load.</span>
             <span class="desc" lang="ja">すべての行を読むgetterをバインドし、読み込み時には保存済みのカートを勝たせる。</span>
-            <span class="chips"><code>&lt;wcs-storage&gt;</code><code>#init=element</code><code>get / set</code></span>
+            <span class="chips"><code>&lt;wcs-storage&gt;</code><code>storage-key</code><code>get / set</code></span>
           </span>
         </a></li>
         <li><a href="12-lint/">
@@ -196,7 +196,7 @@
             <span class="title"><span lang="en">Check the page again</span><span lang="ja">もう一度ページを検査する</span></span>
             <span class="desc" lang="en">The mistakes of Part 2 lose data after a reload; the checker reports them before.</span>
             <span class="desc" lang="ja">Part 2の間違いは再読み込みの後でデータを失う。検査器はその前に報告する。</span>
-            <span class="chips"><code>wcs/input-nested-write</code><code>wcs/storage-init-seed</code></span>
+            <span class="chips"><code>wcs/input-nested-write</code><code>wcs/storage-key-removed</code></span>
           </span>
         </a></li>
       </ol>

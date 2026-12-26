@@ -63,10 +63,10 @@
 
 <span class="ok">0 error(s), 0 warning(s), 0 info</span></pre>
       </div>
-      <p lang="en">If you see seven warnings about <code>.stock</code>, <code>.name</code> and <code>.price</code> instead, <code>npx</code> ran a checker older than 4.0.2, which doesn't read the type comments of step 8. Run <code>npx @wcstack/lint@latest index.html</code>.</p>
-      <p lang="ja">代わりに<code>.stock</code>・<code>.name</code>・<code>.price</code>についての警告が7つ出たら、<code>npx</code>が4.0.2より古い検査器を実行しています。その版はステップ8の型のコメントを読みません。<code>npx @wcstack/lint@latest index.html</code>を実行してください。</p>
-      <p lang="en">The checker knows every <code>wcs-*</code> tag: the properties each one has, which of them are outputs, inputs and commands, and how <code>&lt;wcs-storage&gt;</code> and a trigger behave at startup. That is what the three mistakes below need.</p>
-      <p lang="ja">検査器はすべての<code>wcs-*</code>タグを知っています。それぞれがどんなプロパティを持ち、そのどれが出力・入力・命令か、<code>&lt;wcs-storage&gt;</code>やtriggerが起動時にどう振る舞うかです。下の3つの間違いには、それが要ります。</p>
+      <p lang="en">If you see <code>wcs/storage-seed-clobber</code> instead, <code>npx</code> ran a checker from before 5.0, when the stored value didn't win by itself. Run <code>npx @wcstack/lint@latest index.html</code>.</p>
+      <p lang="ja">代わりに<code>wcs/storage-seed-clobber</code>が出たら、<code>npx</code>が5.0より前の検査器を実行しています。そのころは、保存済みの値がひとりでに勝つことはありませんでした。<code>npx @wcstack/lint@latest index.html</code>を実行してください。</p>
+      <p lang="en">The checker knows every <code>wcs-*</code> tag: the properties each one has, which of them are outputs, inputs and commands, and which attributes it reads. That is what the first two mistakes below need.</p>
+      <p lang="ja">検査器はすべての<code>wcs-*</code>タグを知っています。それぞれがどんなプロパティを持ち、そのどれが出力・入力・命令か、どの属性を読むかです。下の最初の2つの間違いには、それが要ります。</p>
     </section>
 
     <section class="doc" id="break">
@@ -75,32 +75,28 @@
       <p lang="ja">ステップ11のページに変更を1つずつ加え、ブラウザで試し、検査器を実行し、変更を元に戻します。行番号はステップ11のファイルのものです。</p>
 
       <h3><span lang="en">1. Bind the cart itself</span><span lang="ja">1. カートそのものをバインドする</span></h3>
-      <p lang="en">Change the tag's binding to <code>data-wcs="value: cart"</code>. In the browser, add House Blend twice: the page says 2, the stored cart says 1. Reload: the cart is gone. The checker gives both reasons:</p>
-      <p lang="ja">タグのバインディングを<code>data-wcs="value: cart"</code>に変えます。ブラウザでHouse Blendを2回入れると、ページは2、保存されたカートは1です。再読み込みするとカートは消えます。検査器は両方の理由を挙げます。</p>
+      <p lang="en">Change the tag's binding to <code>data-wcs="value: cart"</code>. In the browser, add House Blend twice: the page says 2, the stored cart says 1. Reload: one of the two is gone. The checker gives the reason:</p>
+      <p lang="ja">タグのバインディングを<code>data-wcs="value: cart"</code>に変えます。ブラウザでHouse Blendを2回入れると、ページは2、保存されたカートは1です。再読み込みすると、2つのうち1つが消えます。検査器がその理由を挙げます。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">terminal</span></div>
         <pre class="terminal"><span class="prompt">$ </span>npx @wcstack/lint index.html
-index.html:107:13 <span class="err">error</span> wcs/storage-seed-clobber The &lt;wcs-storage&gt; value-bound slot "cart" is seeded with []. The initial write-back overwrites the persisted value on every load — add #init=element to the binding (`value#init=element: cart`) so the stored value wins, and seed the slot with null (what an empty key loads as)
-index.html:107:20 <span class="err">error</span> wcs/input-nested-write "cart" is bound to the input "value" of &lt;wcs-storage&gt;, but the page writes below it ("cart.*.quantity"). A binding is re-applied only when "cart" itself is assigned, so those writes never reach &lt;wcs-storage&gt; — bind a getter that reads the fields by path (`this["cart.*.quantity"]`, `$getAll`) and returns a new value, or replace "cart" instead of writing below it
+index.html:107:20 <span class="err">error</span> wcs/input-nested-write "cart" is bound to the input "value" of &lt;wcs-storage&gt;, but the page writes below it ("cart.*.quantity"). A binding is re-applied only when "cart" itself is assigned, so those writes never reach &lt;wcs-storage&gt; — bind a getter that reads the fields by path (`this["cart.*.quantity"]`, `$getAll`) and returns a new value: with a setter beside it to take the element's value in as well <span class="dim">…</span>
 
-2 error(s), 0 warning(s), 0 info</pre>
+1 error(s), 0 warning(s), 0 info</pre>
       </div>
-      <p lang="en">The first is the reload: the starting <code>[]</code> is saved over the stored cart. The second is the quantity: <code>addToCart</code> and the stepper write <code>cart.*.quantity</code>, below the bound path. Step 11's <code>savedCart</code> answers both.</p>
-      <p lang="ja">1つ目は再読み込みの件です。最初の<code>[]</code>が保存済みのカートの上に保存されます。2つ目は数量の件です。<code>addToCart</code>と数量のボタンは、バインドしたパスの下の<code>cart.*.quantity</code>に書きます。ステップ11の<code>savedCart</code>が、どちらにも答えています。</p>
+      <p lang="en"><code>addToCart</code> and the stepper write <code>cart.*.quantity</code>, below the bound path, so the tag never hears of the second House Blend. “A getter that reads the fields by path, with a setter beside it” is step 11's <code>savedCart</code>.</p>
+      <p lang="ja"><code>addToCart</code>と数量のボタンは、バインドしたパスの下の<code>cart.*.quantity</code>に書くので、2つ目のHouse Blendはタグに伝わりません。「フィールドをパスで読むgetterと、その隣のsetter」とは、ステップ11の<code>savedCart</code>のことです。</p>
 
-      <h3><span lang="en">2. Let the element win, with the cart</span><span lang="ja">2. カートのまま要素を勝たせる</span></h3>
-      <p lang="en">Now try <code>data-wcs="value#init=element: cart"</code>, in a private window so that <code>localStorage</code> starts empty. “Add to cart” does nothing, and the console says <code>Cannot read properties of null (reading 'findIndex')</code>: the empty key loaded as <code>null</code>, and <code>#init=element</code> wrote it into <code>cart</code>. The checker:</p>
-      <p lang="ja">次は<code>data-wcs="value#init=element: cart"</code>を、<code>localStorage</code>が空で始まるプライベートウィンドウで試します。「Add to cart」は何もせず、コンソールに<code>Cannot read properties of null (reading 'findIndex')</code>が出ます。空のキーが<code>null</code>を読み、<code>#init=element</code>がそれを<code>cart</code>に書いたのです。検査器の結果は次のとおりです。</p>
+      <h3><span lang="en">2. An attribute the tag doesn't read</span><span lang="ja">2. タグが読まない属性</span></h3>
+      <p lang="en">Change <code>storage-key="little-roastery-cart"</code> to <code>key="little-roastery-cart"</code>, the name you may meet in examples for 4.x. In the browser the cart works until you reload; then it is empty, because nothing was saved. The checker:</p>
+      <p lang="ja"><code>storage-key="little-roastery-cart"</code>を、4.x向けの例で見かけることのある<code>key="little-roastery-cart"</code>に変えます。ブラウザでは、再読み込みするまではカートが動き、再読み込みすると空です。何も保存されていなかったからです。検査器の結果は次のとおりです。</p>
       <div class="code-block">
         <div class="code-header"><span class="filename">terminal</span></div>
         <pre class="terminal"><span class="prompt">$ </span>npx @wcstack/lint index.html
-index.html:107:13 <span class="warn">warning</span> wcs/storage-init-seed The &lt;wcs-storage&gt; value-bound slot "cart" is seeded with [], but #init=element pulls the element's value into it. On a first visit (an empty key) that is null, so the seed is replaced by null — seed it with null and supply the default where you read it (`this.cart ?? …`), or bind an accessor pair whose setter ignores null
-index.html:107:33 <span class="err">error</span> wcs/input-nested-write "cart" is bound to the input "value" of &lt;wcs-storage&gt;, but the page writes below it ("cart.*.quantity"). A binding is re-applied only when "cart" itself is assigned, so those writes never reach &lt;wcs-storage&gt; — bind a getter that reads the fields by path (`this["cart.*.quantity"]`, `$getAll`) and returns a new value, or replace "cart" instead of writing below it
+index.html:106:14 <span class="err">error</span> wcs/storage-key-removed &lt;wcs-storage key="little-roastery-cart"&gt;: since 5.0 the key is storage-key only, and key is not read — this element has no key: it loads nothing and saves nothing. Write storage-key="little-roastery-cart" (docs/migration-v5.md#storage-key)
 
-1 error(s), 1 warning(s), 0 info</pre>
+1 error(s), 0 warning(s), 0 info</pre>
       </div>
-      <p lang="en">“An accessor pair whose setter ignores null” is <code>savedCart</code>.</p>
-      <p lang="ja">「nullを無視するsetterを持つアクセサペア」とは、<code>savedCart</code>のことです。</p>
 
       <h3><span lang="en">3. A typo in the type</span><span lang="ja">3. 型の打ち間違い</span></h3>
       <p lang="en">In the <code>@typedef</code>, change <code>name: string</code> to <code>nmae: string</code>. The page is unaffected &mdash; the comment is not code &mdash; but the checker believes it:</p>
@@ -109,7 +105,7 @@ index.html:107:33 <span class="err">error</span> wcs/input-nested-write "cart" i
         <div class="code-header"><span class="filename">terminal</span></div>
         <pre class="terminal"><span class="prompt">$ </span>npx @wcstack/lint index.html
 index.html:37:11 <span class="warn">warning</span> wcs/read-path-missing Path "products.*.name" does not exist in the state definition. The read gives undefined, and what is computed from it is wrong without a word. Did you mean "nmae"?
-index.html:137:18 <span class="warn">warning</span> wcs/binding-path-missing Path ".name" does not exist in the state definition (expanded: products.*.name)
+index.html:137:18 <span class="warn">warning</span> wcs/binding-path-missing Path ".name" does not exist in the state definition (expanded: products.*.name). Did you mean "nmae"?
 
 0 error(s), 2 warning(s), 0 info</pre>
       </div>
@@ -118,8 +114,8 @@ index.html:137:18 <span class="warn">warning</span> wcs/binding-path-missing Pat
 
       <div class="note">
         <span class="callout-label"><span lang="en">What the checker can't see</span><span lang="ja">検査器に見えないもの</span></span>
-        <p lang="en">The checker can't see the file a page fetches, beyond the type you declare, and it can't run the page: a cart that empties on reload for a reason it doesn't know shows up only in the browser. Keep the habit the demos teach: add something, reload, and look. (Forgetting <code>#init=element</code> on <code>savedCart</code>, from step 11, it does report since 4.0.3.)</p>
-        <p lang="ja">検査器には、ページが読み込むファイルは宣言した型より先は見えず、ページを動かすこともできません。検査器の知らない理由で再読み込みのたびにカートが空になるなら、それはブラウザでしか分かりません。デモが教える習慣を続けましょう。何かを入れて、再読み込みして、見ることです。(ステップ11の、<code>savedCart</code>の<code>#init=element</code>の付け忘れは、4.0.3から報告します。)</p>
+        <p lang="en">The checker can't see the file a page fetches, beyond the type you declare, and it can't run the page: a cart that empties on reload for a reason it doesn't know shows up only in the browser. Keep the habit the demos teach: add something, reload, and look.</p>
+        <p lang="ja">検査器には、ページが読み込むファイルは宣言した型より先は見えず、ページを動かすこともできません。検査器の知らない理由で再読み込みのたびにカートが空になるなら、それはブラウザでしか分かりません。デモが教える習慣を続けましょう。何かを入れて、再読み込みして、見ることです。</p>
       </div>
     </section>
 
@@ -131,14 +127,14 @@ index.html:137:18 <span class="warn">warning</span> wcs/binding-path-missing Pat
         <li>A <code>wcs-*</code> tag is an element with properties: attributes configure it, <code>data-wcs</code> binds its outputs (<code>value</code>, <code>loading</code>, <code>error</code>) and inputs (<code>trigger</code>, <code>value</code>).</li>
         <li>A getter in front of outside data (<code>catalog ?? []</code>) keeps <code>null</code> away from the rest of the page; a path doesn't care whether it is stored or computed.</li>
         <li>Store each fact once: the cart keeps ids and quantities, and row getters look up the rest.</li>
-        <li>A binding is re-applied when its own path is assigned. Bind a getter that reads every field by path, and use <code>#init=element</code> so the stored value wins at load.</li>
+        <li>A binding is re-applied when its own path is assigned. To save a list, bind a getter that reads every field by path, with a setter to take the stored value in: at load, the stored value wins.</li>
         <li>JSDoc <code>@typedef</code> / <code>@type</code> tell the checker the shape of data it cannot see.</li>
       </ul>
       <ul class="list" lang="ja">
         <li><code>wcs-*</code>タグはプロパティを持つ要素。属性で設定し、<code>data-wcs</code>で出力(<code>value</code>・<code>loading</code>・<code>error</code>)と入力(<code>trigger</code>・<code>value</code>)をバインドする。</li>
         <li>外から来るデータの前に置いたgetter(<code>catalog ?? []</code>)が、<code>null</code>をページの残りから遠ざける。パスは保存された値か計算された値かを問わない。</li>
         <li>1つの事実は1か所に。カートはIDと数量を持ち、残りは行getterで引く。</li>
-        <li>バインディングは自分のパスへの代入で当て直される。フィールドをすべてパスで読むgetterをバインドし、<code>#init=element</code>で読み込み時に保存値を勝たせる。</li>
+        <li>バインディングは自分のパスへの代入で当て直される。リストを保存するには、フィールドをすべてパスで読むgetterと、保存値を受け取るsetterをバインドする。読み込み時には保存値が勝つ。</li>
         <li>JSDocの<code>@typedef</code> / <code>@type</code>が、検査器に見えないデータの形を伝える。</li>
       </ul>
 
