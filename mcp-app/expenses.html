@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- CSP はファイルと一緒に配布する（配信先のサーバーで付け忘れても効く）。<base> と相対パスより前に置く。
+       スクリプトは自前のファイルと jsDelivr の @wcstack/ の下だけ（ホストごと許すと jsDelivr 上のどのパッケージでも読める）。
+       frame-ancestors は meta では効かず、GitHub Pages では応答ヘッダーを足せないので、付けていない -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/@wcstack/; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'">
+  <!-- SPA の深いリンク（/deductions など）で basename を誤推定しないために必須 -->
+  <base href="/mcp-app/">
+  <title>確定申告 下書きツール（事業所得） - wcstack</title>
+  <!-- I/O node packages first, @wcstack/state LAST (module scripts run in document order).
+       バージョンは固定（CDN 側の更新で計算や画面が変わらないように）。上げるときは 3 行まとめて上げる。
+       integrity は GitHub Release（v4.31.0）の sri.json の値。版を上げたら新しい版の sri.json から差し替える
+       （dist/auto.min.js は外部 import を持たないので、この 1 つのハッシュで実行されるコード全体を検証できる） -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@wcstack/storage@4.31.0/dist/auto.min.js"
+    integrity="sha384-B/lU7mr7M8YiQQlWwz+5JhdbCeVEDvEYUXcTr4PDZEH3xTPVGY6eGDOT8wPJVg5r"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@wcstack/router@4.31.0/dist/auto.min.js"
+    integrity="sha384-oJKdmoAGmXz8suM4jJcK7UCBSCMTLszAnDycsqR/8yPgXUPFpdW7EdWRHJ/ZkQ2T"></script>
+  <script type="module" src="./yen-input.js"></script>
+  <script type="module" src="./count-input.js"></script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@wcstack/state@4.31.0/dist/auto.min.js"
+    integrity="sha384-8wnG2pj+F/hluM6eTkIRQ1DSbqKO1HZt+zxsN8sXKf81d2OsJ+U8POVrz+IGVXCT"></script>
+  <!-- スタイルは styles.css（CSP の style-src 'self' でも当たるよう、インラインの style 要素も style 属性も使わない） -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <h1>確定申告 下書きツール（事業所得・所得税の概算）</h1>
+  <p><!--@@:yearLabel--> の税率・控除で、<b>事業所得だけ</b>の人の所得税を概算します。入力内容はこのブラウザに自動保存されます（このページからサーバーには送信しません）。</p>
+  <p>ブラウザの AI エージェントから、この画面の読み取りと入力ができます（WebMCP）。頼んだときは、入力した内容がそのエージェントの事業者に渡ります。<span id="webmcp-status"></span></p>
+</header>
+
+<!-- ============================================================
+     State
+     ============================================================ -->
+<!-- state は state.js（計算式は tax-rules-2026.js）。CSP 下でも blob: なしで動く外部モジュール形式 -->
+<wcs-state src="./state.js"></wcs-state>
+
+<!-- 入力全体を 1 つのキーに自動保存。snapshot は getter（保存）と setter（復元）の組。
+     #init=element で「保存済みの値が初期同期で勝つ」→ setter で入力欄へ戻り、以後は入力のたびに getter が保存へ流れる -->
+<wcs-storage key="kakutei-shinkoku-draft-2026-v1" type="local"
+  data-wcs="value#init=element: snapshot; error: storageError"></wcs-storage>
+
+<!-- ルーター: URL・履歴・<title> を持つ。本文はルートに置かず、routeName 由来の if テンプレートで切り替える -->
+<wcs-router announce="title" data-wcs="routeName: routeName; navigateUrl: navigateUrl">
+  <template>
+    <wcs-route path="/" name="type"><wcs-head><title>1. 申告の種類 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route path="/income" name="income"><wcs-head><title>2. 収入金額 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route path="/expenses" name="expenses"><wcs-head><title>3. 必要経費 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route path="/deductions" name="deductions"><wcs-head><title>4. 所得控除 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route path="/paid" name="paid"><wcs-head><title>5. 税額控除・納めた税金 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route path="/result" name="result"><wcs-head><title>6. 計算結果 - 確定申告 下書きツール</title></wcs-head></wcs-route>
+    <wcs-route fallback name="notfound"><wcs-head><title>ページが見つかりません - 確定申告 下書きツール</title></wcs-head></wcs-route>
+  </template>
+</wcs-router>
+<wcs-outlet hidden></wcs-outlet>
+
+<main>
+  <!-- 左: ステップナビと現在の結果（全ステップ共通） -->
+  <aside class="summary">
+    <section class="card">
+      <ol class="steps">
+        <li><wcs-link to="/"><span class="n">1</span>申告の種類</wcs-link></li>
+        <li><wcs-link to="/income"><span class="n">2</span>収入金額</wcs-link></li>
+        <li><wcs-link to="/expenses"><span class="n">3</span>必要経費</wcs-link></li>
+        <li><wcs-link to="/deductions"><span class="n">4</span>所得控除</wcs-link></li>
+        <li><wcs-link to="/paid"><span class="n">5</span>税額控除・納めた税金</wcs-link></li>
+        <li><wcs-link to="/result"><span class="n">6</span>計算結果</wcs-link></li>
+      </ol>
+      <div class="mini">
+        <!-- 見出しは、知らせを閉じたときのフォーカスの戻し先も兼ねる（tabindex="-1": Tab では止まらない）。
+             state が emit する focusSummary を、この要素の focus() が受ける（ネイティブ要素のコマンド） -->
+        <h2 class="summary-title" id="summary-title" tabindex="-1" data-wcs="command.focus: $command.focusSummary">現在の結果</h2>
+        <template data-wcs="if: isOutOfScope">
+          <div class="banner"><strong>参考値</strong>{{ scopeReason }}</div>
+        </template>
+        <!-- 保存データの復元で既定値に戻した項目。別タブとの同期で開いている間に起きたときに読み上げるよう、
+             ライブリージョンは常に置いておき、中身だけを切り替える（中身ごと挿入された要素は読み上げられないことが多い） -->
+        <div role="status">
+          <template data-wcs="if: hasRestoreMessage">
+            <div class="banner danger"><strong>保存データの一部を読めませんでした</strong>{{ restoreMessage }}</div>
+          </template>
+        </div>
+        <!-- 閉じるボタンはライブリージョンの外に置く（知らせの読み上げに「閉じる」を含めない）。
+             押すとボタンごと消えるので、フォーカスは見出しへ移す（dismissRestoreMessage） -->
+        <template data-wcs="if: hasRestoreMessage">
+          <button class="banner-close" data-wcs="onclick: dismissRestoreMessage">この知らせを閉じる</button>
+        </template>
+        <!-- 保存できない間は出し続ける。閉じても、下の「保存に失敗しました」は直るまで残る。
+             ライブリージョンと閉じるボタンの置き方は、すぐ上の復元の知らせと同じ -->
+        <div role="status">
+          <template data-wcs="if: showStorageErrorNotice">
+            <div class="banner danger storage-error"><strong>入力を保存できていません</strong>このページを閉じるか再読み込みすると、保存できていない入力は消えます。「バックアップを保存」でファイルに書き出してください。</div>
+          </template>
+        </div>
+        <template data-wcs="if: showStorageErrorNotice">
+          <button class="banner-close" data-wcs="onclick: dismissStorageError">この知らせを閉じる</button>
+        </template>
+        <!-- 採用していない入力は、その欄のエラー文（aria-live）が読み上げるので、ここはライブリージョンにしない -->
+        <template data-wcs="if: hasPendingInputs">
+          <div class="banner danger"><strong>採用していない入力があります</strong>{{ pendingInputsText }}。直すまでは、その欄で最後に読めた値で計算しています。</div>
+        </template>
+        <template data-wcs="if: hasInconsistencies">
+          <div class="banner"><strong>入力に食い違いがあります</strong>{{ inconsistenciesText }}。</div>
+        </template>
+        <template data-wcs="if: hasConfirmations">
+          <div class="banner"><strong>確かめてほしい入力があります（所得控除）</strong>{{ confirmationsText }}</div>
+        </template>
+        <template data-wcs="if: isRefund">
+          <div class="label">還付される税金{{ summaryQualifier }}</div>
+          <div class="amount refund" data-wcs="attr.data-qualifier: taxQualifier">{{ refundAmount|locale }} 円</div>
+        </template>
+        <template data-wcs="else:">
+          <div class="label">納める税金{{ summaryQualifier }}</div>
+          <div class="amount pay" data-wcs="attr.data-qualifier: taxQualifier">{{ paymentAmount|locale }} 円</div>
+        </template>
+        <dl>
+          <dt><!--@@:incomeLabel--></dt><dd data-wcs="class.loss: isLoss; attr.data-qualifier: incomeQualifier"><!--@@:businessIncome|locale--> 円<template data-wcs="if: incomeQualifier|truthy"><small class="qualifier-note">（{{ incomeQualifier }}）</small></template></dd>
+          <dt>所得控除の合計</dt><dd data-wcs="attr.data-qualifier: deductionsQualifier"><!--@@:deductionTotal|locale--> 円<template data-wcs="if: deductionsQualifier|truthy"><small class="qualifier-note">（{{ deductionsQualifier }}）</small></template></dd>
+          <dt>課税される所得金額</dt><dd data-wcs="attr.data-qualifier: deductionsQualifier"><!--@@:taxableIncome|locale--> 円<template data-wcs="if: deductionsQualifier|truthy"><small class="qualifier-note">（{{ deductionsQualifier }}）</small></template></dd>
+        </dl>
+      </div>
+      <div class="toolbar">
+        <span class="status">
+          <template data-wcs="if: hasStorageError"><span class="error">保存に失敗しました: {{ storageErrorText }}</span></template>
+          <template data-wcs="else:">入力は自動保存されます</template>
+        </span>
+        <button class="danger" data-wcs="onclick: resetAll">すべてクリア</button>
+      </div>
+      <div class="backup">
+        <div class="buttons">
+          <button data-wcs="onclick: exportBackup">バックアップを保存</button>
+          <label class="file-button">バックアップから復元
+            <input type="file" class="visually-hidden" accept="application/json,.json" data-wcs="onchange: importBackup">
+          </label>
+        </div>
+        <p class="status" aria-live="polite"><!--@@:backupMessage--></p>
+      </div>
+    </section>
+  </aside>
+
+  <!-- 右: 現在のステップ -->
+  <div class="forms">
+    <!-- 起動するまでの案内。スクリプトを読み込めなければ何も動かないので、後から出すのではなく最初から置き、
+         state とルーターが動いて現在のステップが決まったら隠す。保存の部品だけ読めないときは出したままにする（styles.css） -->
+    <div class="banner boot-notice" data-wcs="hidden: routeName|truthy">
+      <strong>読み込み中です</strong>
+      しばらく待っても変わらないときは、ネットワークの接続を確かめて、ページを再読み込みしてください。
+      この案内が出ている間は、入力しても計算や保存がされないことがあります。
+    </div>
+    <template data-wcs="if: isStepType">
+    <!-- 1. 申告区分 -->
+    <section class="card">
+      <h2><span class="step">1</span>申告の種類</h2>
+      <p class="hint">青色申告特別控除は事業所得の金額を上限に差し引かれます（赤字の場合は 0 円）。</p>
+      <fieldset class="radio-group">
+        <legend class="visually-hidden">申告の種類</legend>
+        <label><input type="radio" name="filingType" value="white" data-wcs="radio: filingType"> 白色申告 <small>（特別控除なし。事業専従者控除は「必要経費」の画面で入力）</small></label>
+        <label><input type="radio" name="filingType" value="blue10" data-wcs="radio: filingType"> 青色申告 10万円控除 <small>（簡易簿記、または 55万・65万の要件を満たさない場合）</small></label>
+        <label><input type="radio" name="filingType" value="blue55" data-wcs="radio: filingType"> 青色申告 55万円控除 <small>（複式簿記・貸借対照表などの添付・期限内の申告）</small></label>
+        <label><input type="radio" name="filingType" value="blue65" data-wcs="radio: filingType"> 青色申告 65万円控除 <small>（55万円の要件 ＋ e-Tax による申告、または優良な電子帳簿の保存）</small></label>
+      </fieldset>
+      <p class="hint">55万円・65万円の控除は、申告期限（翌年3月15日）までに申告することが要件です。期限後の申告では 10万円控除になるので「青色申告 10万円控除」を選んでください。</p>
+
+      <h3>このツールの対象範囲</h3>
+      <p class="hint">
+        対象は「事業所得（営業等）だけがある人」です。給与・年金・不動産・雑所得などがあると、合計所得金額が変わり、
+        基礎控除・配偶者控除・医療費控除・寄附金控除・税率のすべてに影響します。
+      </p>
+      <div class="check-row">
+        <label><input type="checkbox" data-wcs="checked: hasOtherIncome"> 事業所得以外の所得がある <small>（給与・年金・不動産・雑所得など）</small></label>
+        <label><input type="checkbox" data-wcs="checked: hasUnsupportedItems"> 外国税額控除・災害減免・純損失の繰越控除などがある</label>
+      </div>
+      <p class="hint">どちらかに当てはまる場合、結果は参考値として表示します。</p>
+      <template data-wcs="if: isOutOfScope">
+        <div class="banner">
+          <strong>対象範囲外です</strong>
+          {{ scopeReason }} 計算結果は参考値です。確定申告書への転記には使わず、e-Tax の確定申告書等作成コーナーなどで計算し直してください。
+        </div>
+      </template>
+      <p class="privacy">
+        入力した金額はこのブラウザの localStorage にだけ保存されます（このページからサーバーには送信しません。AI エージェントに頼んだときは、その事業者に渡ります）。
+        共有の PC では、使い終わったら「すべてクリア」で消してください。
+      </p>
+    </section>
+
+      <div class="step-nav">
+        <span></span>
+        <span class="spacer"></span>
+        <button class="primary" data-wcs="onclick: nextStep">収入金額へ →</button>
+      </div>
+    </template>
+
+    <template data-wcs="if: isStepIncome">
+    <!-- 2. 収入 -->
+    <section class="card">
+      <h2><span class="step">2</span>収入金額（事業・営業等）</h2>
+      <p class="hint">売上や雑収入を科目ごとに入力します。行は自由に追加・削除できます。</p>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="col-no">#</th><th>科目</th><th class="num col-amount">金額（円）</th><th class="num col-share">構成比</th><th class="col-action"></th></tr>
+        </thead>
+        <tbody>
+          <template data-wcs="for: incomes">
+            <tr>
+              <td>{{ $1|add(1) }}</td>
+              <td><input type="text" placeholder="科目名" data-wcs="value: .label; attr.aria-label: .labelName"></td>
+              <td class="num"><yen-input data-wcs="value: .amount; draft: .draft; attr.label: .amountName"></yen-input></td>
+              <td class="num">{{ .share|percent(0) }}</td>
+              <td><button class="icon" title="この行を削除" data-wcs="onclick: removeIncome; attr.aria-label: .removeName">✕</button></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      </div>
+      <div class="row-actions"><button data-wcs="onclick: addIncome">＋ 行を追加</button></div>
+      <div class="subtotal"><span>収入金額 合計</span><span><!--@@:incomeTotal|locale--> 円</span></div>
+    </section>
+
+      <div class="step-nav">
+        <button data-wcs="onclick: prevStep">← 申告の種類</button>
+        <span class="spacer"></span>
+        <button class="primary" data-wcs="onclick: nextStep">必要経費へ →</button>
+      </div>
+    </template>
+
+    <template data-wcs="if: isStepExpenses">
+    <!-- 3. 経費 -->
+    <section class="card">
+      <h2><span class="step">3</span>必要経費</h2>
+      <p class="hint">収支内訳書（または青色申告決算書）の経費科目ごとに年間合計を入力します。</p>
+      <p class="hint">
+        <b>売上原価</b>は「期首の在庫（期首棚卸高）＋ その年の仕入金額 − 期末の在庫（期末棚卸高）」で計算した金額を入れます。
+        仕入金額をそのまま入れると、年末に残った在庫の分だけ経費が多くなります（在庫のない事業なら仕入金額と同じです）。
+      </p>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="col-no">#</th><th>科目</th><th class="num col-amount">金額（円）</th><th class="num col-share">構成比</th><th class="col-action"></th></tr>
+        </thead>
+        <tbody>
+          <template data-wcs="for: expenses">
+            <tr>
+              <td>{{ $1|add(1) }}</td>
+              <td><input type="text" placeholder="科目名" data-wcs="value: .label; attr.aria-label: .labelName"></td>
+              <td class="num"><yen-input data-wcs="value: .amount; draft: .draft; attr.label: .amountName"></yen-input></td>
+              <td class="num">{{ .share|percent(0) }}</td>
+              <td><button class="icon" title="この行を削除" data-wcs="onclick: removeExpense; attr.aria-label: .removeName">✕</button></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      </div>
+      <div class="row-actions"><button data-wcs="onclick: addExpense">＋ 行を追加</button></div>
+      <div class="subtotal"><span>必要経費 合計</span><span><!--@@:expenseTotal|locale--> 円</span></div>
+
+      <h3>家内労働者等の必要経費の特例</h3>
+      <div class="check-row">
+        <label><input type="checkbox" data-wcs="checked: isHomeWorker"> 特例を使う <small>（内職などの家内労働者、外交員、集金人、電力量計の検針人など、特定の者に継続して役務を提供する人）</small></label>
+      </div>
+      <template data-wcs="if: isHomeWorker">
+        <p class="hint">実際の経費が 69万円（令和8年分）に満たない場合は、69万円（収入金額が限度）を必要経費にします。白色申告の事業専従者控除は必要経費とみなされるので、実際の経費と合わせて 69万円と比べ、足りない分だけ必要経費を増やします（青色事業専従者給与は上の表の経費に含まれます）。計算に使う必要経費: <b><!--@@:appliedExpenses|locale--> 円</b>（事業専従者控除は別に差し引きます）</p>
+      </template>
+
+      <h3>事業専従者 <span class="calc">事業専従者控除 <!--@@:familyEmployeeDeduction|locale--> 円</span></h3>
+      <template data-wcs="if: isWhite">
+        <p class="hint">
+          白色申告では、生計を一にする配偶者・親族（年末に15歳以上）が、年に6か月を超えて専らこの事業に従事している場合、
+          専従者 1 人ごとに「配偶者 86万円・その他 50万円」と「控除前の所得（収入 − 実際の経費 ＝ <!--@@:actualProfit|locale--> 円）÷（専従者の数＋1）」の小さい方を差し引きます。
+          事業専従者は配偶者控除・扶養控除などの対象になりません。
+        </p>
+        <div class="check-row">
+          <label><input type="checkbox" data-wcs="checked: spouseFamilyEmployee"> 配偶者が事業専従者 <small>（所得控除の画面の同じ項目と連動します）</small></label>
+        </div>
+        <template data-wcs="if: hasSpouseEmployeeMismatch">
+          <p class="hint warn">所得控除の画面の「生計を一にする配偶者がいる」にチェックがありません。配偶者がいる場合はそちらにもチェックし、いない場合はここのチェックを外してください（今は配偶者の事業専従者控除を差し引いて計算しています）。</p>
+        </template>
+        <div class="field-grid counts">
+          <label for="otherFamilyEmployees">配偶者以外の事業専従者の人数</label>
+          <count-input input-id="otherFamilyEmployees" label="配偶者以外の事業専従者の人数" data-wcs="value: otherFamilyEmployees; draft: drafts.otherFamilyEmployees"></count-input>
+        </div>
+        <template data-wcs="if: hasFamilyEmployeeMismatch">
+          <p class="hint warn">所得控除の画面の扶養親族の表で「専従者」にチェックした人（<!--@@:flaggedFamilyEmployees--> 人）が、ここの人数より多くなっています。どちらかの入力漏れがないか確認してください。</p>
+        </template>
+      </template>
+      <template data-wcs="else:">
+        <p class="hint">青色申告では事業専従者控除はありません。青色事業専従者給与（届出の範囲内で支払った額）は、上の表に「専従者給与」などの経費の行として入力してください。</p>
+      </template>
+    </section>
+
+      <div class="step-nav">
+        <button data-wcs="onclick: prevStep">← 収入金額</button>
+        <span class="spacer"></span>
+        <button class="primary" data-wcs="onclick: nextStep">所得控除へ →</button>
+      </div>
+    </template>
+
+    <template data-wcs="if: isStepDeductions">
+    <!-- 4. 所得控除 -->
+    <section class="card">
+      <h2><span class="step">4</span>所得から差し引かれる金額（所得控除）</h2>
+      <p class="hint">支払った金額や家族の状況を入力すると、控除額を自動で計算します。基礎控除は<!--@@:incomeLabel-->（<!--@@:totalIncome|locale--> 円）から自動判定します。</p>
+      <div class="banner">
+        <strong>このツールが自動で判定する要件は一部だけです</strong>
+        判定するのは、本人の合計所得による所得制限（基礎控除・配偶者控除・寡婦／ひとり親・勤労学生）と、
+        配偶者・扶養親族の合計所得による要件（配偶者控除・配偶者特別控除・扶養控除・特定親族特別控除・生命保険料控除の 23歳未満の扶養親族の特例）です。
+        障害者控除の対象となる配偶者・親族の所得、ひとり親の子の所得、年齢・同居・生計を一にしていること・事業専従者でないこと・学生であることなどは判定しません。
+        国税庁の案内で当てはまることを確認してから入力してください。
+      </div>
+
+      <h3>社会保険料・共済掛金</h3>
+      <div class="field-grid">
+        <label for="socialInsurance">社会保険料控除 <small id="socialInsurance-hint">国民年金・国民健康保険など、支払った全額</small></label>
+        <yen-input input-id="socialInsurance" describedby="socialInsurance-hint" label="社会保険料控除" data-wcs="value: socialInsurance; draft: drafts.socialInsurance"></yen-input>
+        <label for="smallBusinessMutual">小規模企業共済等掛金控除 <small id="smallBusinessMutual-hint">iDeCo・小規模企業共済の掛金</small></label>
+        <yen-input input-id="smallBusinessMutual" describedby="smallBusinessMutual-hint" label="小規模企業共済等掛金控除" data-wcs="value: smallBusinessMutual; draft: drafts.smallBusinessMutual"></yen-input>
+      </div>
+
+      <h3>生命保険料 <span class="calc">控除額 <!--@@:lifeInsuranceDeduction|locale--> 円</span></h3>
+      <p class="hint">控除証明書の「支払保険料」を入力します。新制度は平成24年以降、旧制度は平成23年以前の契約です。区分ごとに計算し、全体で 12万円が上限です。</p>
+      <template data-wcs="if: hasYoungDependent">
+        <p class="hint">23歳未満の扶養親族がいるため、一般生命保険料（新制度）は上限 6万円の特例で計算しています（令和8年分。新旧を合わせる場合も 6万円まで。介護医療・個人年金と全体の上限は変わりません）。</p>
+      </template>
+      <template data-wcs="else:">
+        <p class="hint">23歳未満の扶養親族（16歳未満を含む。合計所得 62万円以下）がいる場合、一般生命保険料（新制度）の上限は 6万円になります（令和8年分の特例）。下の扶養親族の表から自動で判定します。この特例は夫婦の両方が受けられるので、配偶者が扶養控除を受けている子も表に追加し、「他の人が控除」にチェックしてください。</p>
+      </template>
+      <div class="field-grid three">
+        <label for="lifeNewGeneral">一般生命保険料（新制度）</label>
+        <yen-input input-id="lifeNewGeneral" label="一般生命保険料（新制度）" data-wcs="value: lifeNewGeneral; draft: drafts.lifeNewGeneral"></yen-input>
+        <span class="calc">→ <!--@@:lifeGeneralDeduction|locale--> 円</span>
+        <label for="lifeOldGeneral">一般生命保険料（旧制度）</label>
+        <yen-input input-id="lifeOldGeneral" label="一般生命保険料（旧制度）" data-wcs="value: lifeOldGeneral; draft: drafts.lifeOldGeneral"></yen-input>
+        <span></span>
+        <label for="lifeCare">介護医療保険料</label>
+        <yen-input input-id="lifeCare" label="介護医療保険料" data-wcs="value: lifeCare; draft: drafts.lifeCare"></yen-input>
+        <span class="calc">→ <!--@@:lifeCareDeduction|locale--> 円</span>
+        <label for="lifeNewPension">個人年金保険料（新制度）</label>
+        <yen-input input-id="lifeNewPension" label="個人年金保険料（新制度）" data-wcs="value: lifeNewPension; draft: drafts.lifeNewPension"></yen-input>
+        <span class="calc">→ <!--@@:lifePensionDeduction|locale--> 円</span>
+        <label for="lifeOldPension">個人年金保険料（旧制度）</label>
+        <yen-input input-id="lifeOldPension" label="個人年金保険料（旧制度）" data-wcs="value: lifeOldPension; draft: drafts.lifeOldPension"></yen-input>
+        <span></span>
+      </div>
+
+      <h3>地震保険料 <span class="calc">控除額 <!--@@:earthquakeDeduction|locale--> 円</span></h3>
+      <p class="hint">1 つの契約で地震保険料と旧長期損害保険料の両方を払っている場合は、その契約の分はどちらか一方だけを入力してください（控除はどちらか一方を選んで受けます。控除額が大きくなる方を選べます）。</p>
+      <div class="field-grid">
+        <label for="earthquakePremium">地震保険料 <small id="earthquakePremium-hint">上限 5万円</small></label>
+        <yen-input input-id="earthquakePremium" describedby="earthquakePremium-hint" label="地震保険料" data-wcs="value: earthquakePremium; draft: drafts.earthquakePremium"></yen-input>
+        <label for="oldLongTermPremium">旧長期損害保険料 <small id="oldLongTermPremium-hint">平成18年までに契約した長期損害保険。上限 1.5万円、地震保険料との合計で 5万円まで</small></label>
+        <yen-input input-id="oldLongTermPremium" describedby="oldLongTermPremium-hint" label="旧長期損害保険料" data-wcs="value: oldLongTermPremium; draft: drafts.oldLongTermPremium"></yen-input>
+      </div>
+
+      <h3>配偶者 <span class="calc"><!--@@:spouseLabel--> <!--@@:spouseDeduction|locale--> 円</span></h3>
+      <div class="check-row">
+        <label><input type="checkbox" data-wcs="checked: hasSpouse"> 生計を一にする配偶者がいる</label>
+        <label><input type="checkbox" data-wcs="checked: spouseElderly"> 配偶者は70歳以上</label>
+        <label><input type="checkbox" data-wcs="checked: spouseFamilyEmployee"> 配偶者は事業専従者 <small>（青色事業専従者給与を受けた／白色の事業専従者。控除の対象外になります）</small></label>
+      </div>
+      <div class="field-grid">
+        <label for="spouseIncome">配偶者の合計所得金額 <small id="spouseIncome-hint">給与だけなら「給与収入 − 給与所得控除」。パート収入 136万円以下なら 62万円以下です</small></label>
+        <yen-input input-id="spouseIncome" describedby="spouseIncome-hint" label="配偶者の合計所得金額" data-wcs="value: spouseIncome; draft: drafts.spouseIncome"></yen-input>
+      </div>
+      <p class="hint"><!--@@:spouseNote--></p>
+
+      <h3>扶養親族 <span class="calc">控除額 <!--@@:dependentsDeduction|locale--> 円</span></h3>
+      <p class="hint">
+        生計を一にする親族（配偶者を除く）を 1 人 1 行で追加し、その親族の合計所得金額を入力します。年齢は令和8年12月31日時点です。
+        所得から、扶養控除（合計所得 62万円以下）・特定親族特別控除（19〜22歳で 62万円超 123万円以下）・対象外を自動で判定します。
+        事業専従者（青色事業専従者給与を受けた人・白色の事業専従者）は、扶養控除・特定親族特別控除とも対象外です。
+        16歳未満の子も合計所得を入力します（62万円を超えると扶養親族に当たらず、生命保険料控除の特例の対象になりません）。
+      </p>
+      <p class="hint">
+        同じ親族の扶養控除（特定親族特別控除）を受けられるのは 1 人だけです。配偶者など他の人が受ける親族は「他の人が控除」にチェックしてください。
+        本人の控除額は 0 円になりますが、23歳未満なら生命保険料控除の特例の判定には含めます（夫婦の両方が特例を受けられます）。
+      </p>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="col-no">#</th><th>区分</th><th class="num col-income">親族の合計所得</th><th class="col-employee">専従者</th><th class="col-claimed">他の人が控除</th><th class="num col-deduction">控除額</th><th class="col-action"></th></tr>
+        </thead>
+        <tbody>
+          <template data-wcs="for: dependents">
+            <tr>
+              <td>{{ $1|add(1) }}</td>
+              <td>
+                <select data-wcs="value: .kind; attr.aria-label: .kindName">
+                  <option value="teen">16〜18歳（一般）</option>
+                  <option value="specific">19〜22歳（特定扶養親族／特定親族特別控除）</option>
+                  <option value="general">23〜69歳（一般）</option>
+                  <option value="elderlyLiving">老人扶養親族・同居老親等（70歳以上）</option>
+                  <option value="elderlyOther">老人扶養親族・同居以外（70歳以上）</option>
+                  <option value="young">16歳未満（控除なし）</option>
+                </select>
+              </td>
+              <td class="num"><yen-input data-wcs="value: .income; draft: .draft; attr.label: .incomeName"></yen-input></td>
+              <td><input type="checkbox" data-wcs="checked: .familyEmployee; attr.aria-label: .employeeName"></td>
+              <td><input type="checkbox" data-wcs="checked: .claimedByOther; attr.aria-label: .claimedName"></td>
+              <td class="num">{{ .deduction|locale }} 円<span class="dep-note">{{ .note }}</span></td>
+              <td><button class="icon" title="この行を削除" data-wcs="onclick: removeDependent; attr.aria-label: .removeName">✕</button></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      </div>
+      <div class="row-actions"><button data-wcs="onclick: addDependent">＋ 扶養親族を追加</button></div>
+
+      <h3>本人の状況 <span class="calc">控除額 <!--@@:personalDeduction|locale--> ＋ <!--@@:workingStudentDeduction|locale--> ＋ <!--@@:disabilityDeduction|locale--> 円</span></h3>
+      <fieldset class="radio-group inline">
+        <legend class="visually-hidden">寡婦・ひとり親</legend>
+        <label><input type="radio" name="personalStatus" value="none" data-wcs="radio: personalStatus"> 該当なし</label>
+        <label><input type="radio" name="personalStatus" value="singleParent" data-wcs="radio: personalStatus"> ひとり親 <small>（35万円）</small></label>
+        <label><input type="radio" name="personalStatus" value="widow" data-wcs="radio: personalStatus"> 寡婦 <small>（27万円）</small></label>
+      </fieldset>
+      <p class="hint"><!--@@:personalNote--></p>
+      <template data-wcs="if: spouseStatusNote|truthy">
+        <p class="hint warn">{{ spouseStatusNote }}</p>
+      </template>
+      <div class="check-row">
+        <label><input type="checkbox" data-wcs="checked: workingStudent"> 勤労学生 <small>（27万円・合計所得 89万円以下）</small></label>
+      </div>
+      <p class="hint"><!--@@:workingStudentNote--></p>
+      <p class="hint">配偶者・親族について障害者控除を受けられるのは、その人が同一生計配偶者または扶養親族（合計所得 62万円以下。16歳未満も含む）の場合だけです。このツールはこの所得要件を判定しません。</p>
+      <div class="field-grid counts">
+        <label for="disabilityGeneral">障害者 <small id="disabilityGeneral-hint">本人・同一生計配偶者・扶養親族のうち障害者の人数（27万円/人）</small></label>
+        <count-input input-id="disabilityGeneral" describedby="disabilityGeneral-hint" label="障害者の人数" data-wcs="value: disabilityGeneral; draft: drafts.disabilityGeneral"></count-input>
+        <label for="disabilitySpecial">特別障害者 <small id="disabilitySpecial-hint">同上のうち特別障害者で、下の「同居」に当たらない人数（40万円/人）</small></label>
+        <count-input input-id="disabilitySpecial" describedby="disabilitySpecial-hint" label="特別障害者の人数" data-wcs="value: disabilitySpecial; draft: drafts.disabilitySpecial"></count-input>
+        <label for="disabilitySpecialLiving">同居特別障害者 <small id="disabilitySpecialLiving-hint">同一生計配偶者・扶養親族のうち、同居している特別障害者の人数。本人は含みません（75万円/人）</small></label>
+        <count-input input-id="disabilitySpecialLiving" describedby="disabilitySpecialLiving-hint" label="同居特別障害者の人数" data-wcs="value: disabilitySpecialLiving; draft: drafts.disabilitySpecialLiving"></count-input>
+      </div>
+      <template data-wcs="if: disabilityCountNote|truthy">
+        <p class="hint warn">{{ disabilityCountNote }}</p>
+      </template>
+      <template data-wcs="if: disabilityLivingNote|truthy">
+        <p class="hint warn">{{ disabilityLivingNote }}</p>
+      </template>
+
+      <h3>医療費 <span class="calc">控除額 <!--@@:medicalDeduction|locale--> 円</span></h3>
+      <fieldset class="radio-group inline">
+        <legend class="visually-hidden">医療費の控除の種類</legend>
+        <label><input type="radio" name="medicalMode" value="none" data-wcs="radio: medicalMode"> 適用しない</label>
+        <label><input type="radio" name="medicalMode" value="medical" data-wcs="radio: medicalMode"> 医療費控除</label>
+        <label><input type="radio" name="medicalMode" value="selfMed" data-wcs="radio: medicalMode"> セルフメディケーション税制</label>
+      </fieldset>
+      <template data-wcs="if: isMedical">
+        <div class="field-grid">
+          <label for="medicalPaid">支払った医療費の合計</label>
+          <yen-input input-id="medicalPaid" label="支払った医療費の合計" data-wcs="value: medicalPaid; draft: drafts.medicalPaid"></yen-input>
+          <label for="medicalReimbursed">保険金などで補填される金額 <small id="medicalReimbursed-hint">給付の対象となった医療費を上限に、給付ごとに集計します。余った補填額を他の医療費から引かないでください</small></label>
+          <yen-input input-id="medicalReimbursed" describedby="medicalReimbursed-hint" label="保険金などで補填される金額" data-wcs="value: medicalReimbursed; draft: drafts.medicalReimbursed"></yen-input>
+          <label>足切り額 <small>10万円と総所得金額等の5%の小さい方</small></label>
+          <div class="num-out">{{ medicalThreshold|locale }} 円</div>
+        </div>
+      </template>
+      <template data-wcs="if: isSelfMed">
+        <div class="check-row">
+          <label><input type="checkbox" data-wcs="checked: otcQualified"> 健康診査・予防接種などの「一定の取組」を行った <small>（適用要件。証明書類の保存が必要）</small></label>
+        </div>
+        <div class="field-grid">
+          <label for="otcPaid">スイッチOTC医薬品の購入額 <small id="otcPaid-hint">補填額を引いた後、12,000円を超える部分。上限 88,000円</small></label>
+          <yen-input input-id="otcPaid" describedby="otcPaid-hint" label="スイッチOTC医薬品の購入額" data-wcs="value: otcPaid; draft: drafts.otcPaid"></yen-input>
+          <label for="otcReimbursed">保険金などで補填される金額</label>
+          <yen-input input-id="otcReimbursed" label="保険金などで補填される金額（OTC）" data-wcs="value: otcReimbursed; draft: drafts.otcReimbursed"></yen-input>
+        </div>
+      </template>
+      <template data-wcs="if: hasBothMedicalInputs">
+        <p class="hint medical-compare-note">医療費控除とセルフメディケーション税制の両方に入力があります。受けられるのはどちらか一方だけで、計算には上で選んだ方だけを使います。申告した後に、更正の請求や修正申告で選び直すことはできません。</p>
+        <div class="field-grid medical-compare">
+          <label>医療費控除を選んだときの控除額 <small>{{ medicalOptionNote }}</small></label>
+          <div class="num-out">{{ medicalOptionDeduction|locale }} 円</div>
+          <label>セルフメディケーション税制を選んだときの控除額 <small>{{ selfMedOptionNote }}</small></label>
+          <div class="num-out">{{ selfMedOptionDeduction|locale }} 円</div>
+        </div>
+      </template>
+
+      <h3>寄附金 <span class="calc">控除額 <!--@@:donationDeduction|locale--> 円</span></h3>
+      <div class="field-grid">
+        <label for="donation">特定寄附金の合計 <small id="donation-hint">ふるさと納税など。2,000円を超える部分、総所得金額等の40%が上限。政党等・認定NPO法人等への寄附で税額控除を選ぶ場合はここに入れない</small></label>
+        <yen-input input-id="donation" describedby="donation-hint" label="特定寄附金の合計" data-wcs="value: donation; draft: drafts.donation"></yen-input>
+      </div>
+
+      <h3>その他</h3>
+      <div class="field-grid">
+        <label for="otherDeductions">その他の所得控除 <small id="otherDeductions-hint">雑損控除など、上に当てはまらないもの</small></label>
+        <yen-input input-id="otherDeductions" describedby="otherDeductions-hint" label="その他の所得控除" data-wcs="value: otherDeductions; draft: drafts.otherDeductions"></yen-input>
+        <label>基礎控除 <small><!--@@:incomeLabel--> <!--@@:totalIncome|locale--> 円 → 自動判定</small></label>
+        <div class="num-out"><!--@@:basicDeduction|locale--> 円</div>
+      </div>
+      <div class="subtotal"><span>所得控除 合計</span><span><!--@@:deductionTotal|locale--> 円</span></div>
+    </section>
+
+      <div class="step-nav">
+        <button data-wcs="onclick: prevStep">← 必要経費</button>
+        <span class="spacer"></span>
+        <button class="primary" data-wcs="onclick: nextStep">税額控除・納めた税金へ →</button>
+      </div>
+    </template>
+
+    <template data-wcs="if: isStepPaid">
+    <!-- 5. 源泉徴収・予定納税 -->
+    <section class="card">
+      <h2><span class="step">5</span>税額控除・すでに納めた税金</h2>
+      <h3>税額控除</h3>
+      <p class="hint">所得控除とは別に、税額から直接差し引く控除です。配当控除・住宅借入金等特別控除（住宅ローン控除）・政党等寄附金特別控除などを、それぞれの計算明細書で求めた金額の合計で入力します。</p>
+      <div class="field-grid">
+        <label for="taxCredits">税額控除の合計 <small id="taxCredits-hint">課税所得に対する税額（<!--@@:incomeTax|locale--> 円）が上限。寄附金について税額控除を選んだ場合、同じ寄附額を所得控除（寄附金控除）に重複入力しないでください</small></label>
+        <yen-input input-id="taxCredits" describedby="taxCredits-hint" label="税額控除の合計" data-wcs="value: taxCredits; draft: drafts.taxCredits"></yen-input>
+      </div>
+      <h3>すでに納めた税金</h3>
+      <div class="field-grid">
+        <label for="withholding">源泉徴収税額 <small id="withholding-hint">支払調書・報酬明細に記載された源泉徴収税額の合計</small></label>
+        <yen-input input-id="withholding" describedby="withholding-hint" label="源泉徴収税額" data-wcs="value: withholding; draft: drafts.withholding"></yen-input>
+
+        <label for="prepaidTax">予定納税額 <small id="prepaidTax-hint">第1期分・第2期分の合計（ない場合は 0）。通知書に記載された金額を、実際に納めたかどうかに関係なく入力します</small></label>
+        <yen-input input-id="prepaidTax" describedby="prepaidTax-hint" label="予定納税額" data-wcs="value: prepaidTax; draft: drafts.prepaidTax"></yen-input>
+      </div>
+      <p class="hint">精算は確定申告書 第一表の順序で計算します: 所得税及び復興特別所得税の額 − 源泉徴収税額 ＝ 申告納税額（黒字なら 100円未満切り捨て）→ 申告納税額 − 予定納税額 ＝ 納める税金（100円未満切り捨て）または還付される税金。</p>
+    </section>
+      <div class="step-nav">
+        <button data-wcs="onclick: prevStep">← 所得控除</button>
+        <span class="spacer"></span>
+        <button class="primary" data-wcs="onclick: nextStep">計算結果へ →</button>
+      </div>
+    </template>
+
+    <template data-wcs="if: isStepResult">
+    <div class="result-page">
+    <section class="card">
+      <h2>計算結果 <!--@@:resultQualifier--></h2>
+      <template data-wcs="if: isOutOfScope">
+        <div class="banner">
+          <strong>参考値です</strong>
+          {{ scopeReason }} 転記には使わないでください。
+        </div>
+      </template>
+      <template data-wcs="if: hasPendingInputs">
+        <div class="banner danger">
+          <strong>採用していない入力があります</strong>
+          {{ pendingInputsText }}。金額・人数として読めない入力は計算に使わず、その欄で最後に読めた値で計算しています。各画面で直してください。
+        </div>
+      </template>
+      <template data-wcs="if: hasInconsistencies">
+        <div class="banner">
+          <strong>入力に食い違いがあります</strong>
+          {{ inconsistenciesText }}。どちらかの入力漏れの可能性があります。計算はそれぞれの欄の入力どおりに行っているので、各画面で確認してください。
+        </div>
+      </template>
+      <template data-wcs="if: hasConfirmations">
+        <div class="banner">
+          <strong>確かめてほしい入力があります（所得控除）</strong>
+          {{ confirmationsText }}計算は入力どおりに行っています。
+        </div>
+      </template>
+      <p class="hint">事業所得だけの人向けの概算です。確定申告書 第一表の対応欄に転記する前に、e-Tax の確定申告書等作成コーナーで再計算して確認してください。</p>
+      <!-- 未確定・参考値の部分は破線の枠と、実際の文字（「未確定」「参考値」）で示す。薄くすると文字のコントラストが
+           足りなくなり、CSS の content で出した文字は読み上げ・コピー・印刷で失われることがある -->
+      <div class="statement-block" data-wcs="attr.data-qualifier: incomeQualifier">
+        <template data-wcs="if: incomeQualifier|truthy"><p class="qualifier-mark">{{ incomeQualifier }}</p></template>
+        <dl class="statement">
+          <dt>収入金額 事業（営業等）</dt><dd><!--@@:incomeTotal|locale--></dd>
+          <dt>必要経費<small><!--@@:expensesCaption--></small></dt><dd><!--@@:appliedExpenses|locale--></dd>
+          <dt>差引金額</dt><dd data-wcs="class.loss: isLoss"><!--@@:profitBeforeBlue|locale--></dd>
+          <dt>事業専従者控除額<small>白色申告のみ</small></dt><dd><!--@@:familyEmployeeDeduction|locale--></dd>
+          <dt>青色申告特別控除額</dt><dd><!--@@:blueDeduction|locale--></dd>
+          <dt class="total">所得金額 事業（営業等）<small><!--@@:businessIncomeCaption--></small></dt><dd class="total" data-wcs="class.loss: isLoss"><!--@@:businessIncome|locale--></dd>
+        </dl>
+      </div>
+      <div class="statement-block" data-wcs="attr.data-qualifier: deductionsQualifier">
+        <template data-wcs="if: deductionsQualifier|truthy"><p class="qualifier-mark">{{ deductionsQualifier }}</p></template>
+        <dl class="statement group compact">
+          <dt>雑損控除など（その他）</dt><dd><!--@@:otherDeductions|locale--></dd>
+          <dt>医療費控除</dt><dd><!--@@:medicalDeduction|locale--></dd>
+          <dt>社会保険料控除</dt><dd><!--@@:socialInsurance|locale--></dd>
+          <dt>小規模企業共済等掛金控除</dt><dd><!--@@:smallBusinessMutual|locale--></dd>
+          <dt>生命保険料控除</dt><dd><!--@@:lifeInsuranceDeduction|locale--></dd>
+          <dt>地震保険料控除</dt><dd><!--@@:earthquakeDeduction|locale--></dd>
+          <dt>寄附金控除</dt><dd><!--@@:donationDeduction|locale--></dd>
+          <dt>寡婦・ひとり親控除</dt><dd><!--@@:personalDeduction|locale--></dd>
+          <dt>勤労学生控除</dt><dd><!--@@:workingStudentDeduction|locale--></dd>
+          <dt>障害者控除</dt><dd><!--@@:disabilityDeduction|locale--></dd>
+          <dt><!--@@:spouseLabel--></dt><dd><!--@@:spouseDeduction|locale--></dd>
+          <dt>扶養控除・特定親族特別控除</dt><dd><!--@@:dependentsDeduction|locale--></dd>
+          <dt>基礎控除</dt><dd><!--@@:basicDeduction|locale--></dd>
+          <dt class="total">所得控除の合計</dt><dd class="total"><!--@@:deductionTotal|locale--></dd>
+          <dt class="total">課税される所得金額<small>1,000円未満切り捨て</small></dt><dd class="total"><!--@@:taxableIncome|locale--></dd>
+        </dl>
+      </div>
+      <div class="statement-block" data-wcs="attr.data-qualifier: taxQualifier">
+        <template data-wcs="if: taxQualifier|truthy"><p class="qualifier-mark">{{ taxQualifier }}</p></template>
+        <dl class="statement group">
+          <dt>税率（速算表）</dt><dd class="no-unit"><!--@@:taxRateLabel--></dd>
+          <dt>課税所得に対する税額<small>税額控除前</small></dt><dd><!--@@:incomeTax|locale--></dd>
+          <dt>適用された税額控除<small>配当控除・住宅ローン控除など</small></dt><dd><!--@@:appliedTaxCredits|locale--></dd>
+          <dt>基準所得税額<small>差引所得税額</small></dt><dd><!--@@:baseIncomeTax|locale--></dd>
+          <dt>復興特別所得税額<small>基準所得税額 × 2.1%</small></dt><dd><!--@@:reconstructionTax|locale--></dd>
+          <dt class="total">所得税及び復興特別所得税の額</dt><dd class="total"><!--@@:totalTax|locale--></dd>
+        </dl>
+      </div>
+      <template data-wcs="if: hasUnusedTaxCredits">
+        <p class="notice">税額控除のうち <!--@@:unusedTaxCredits|locale--> 円は課税所得に対する税額を超えるため控除しきれません（住宅ローン控除の残りは住民税側で控除される場合があります）。</p>
+      </template>
+      <div class="statement-block" data-wcs="attr.data-qualifier: taxQualifier">
+        <template data-wcs="if: taxQualifier|truthy"><p class="qualifier-mark">{{ taxQualifier }}</p></template>
+        <dl class="statement group">
+          <dt>源泉徴収税額</dt><dd><!--@@:withholding|locale--></dd>
+          <dt>申告納税額<small>所得税及び復興特別所得税の額 − 源泉徴収税額（黒字なら 100円未満切り捨て）</small></dt><dd><!--@@:declaredTax|locale--></dd>
+          <dt>予定納税額<small>第1期分・第2期分</small></dt><dd><!--@@:prepaidTax|locale--></dd>
+        </dl>
+      </div>
+
+      <template data-wcs="if: isRefund">
+        <div class="result refund" data-wcs="attr.data-qualifier: taxQualifier">
+          <div class="label">還付される税金 {{ resultQualifier }}</div>
+          <div class="amount">{{ refundAmount|locale }} 円</div>
+        </div>
+      </template>
+      <template data-wcs="else:">
+        <div class="result pay" data-wcs="attr.data-qualifier: taxQualifier">
+          <div class="label">納める税金 {{ resultQualifier }}・100円未満切り捨て</div>
+          <div class="amount">{{ paymentAmount|locale }} 円</div>
+        </div>
+      </template>
+
+      <template data-wcs="if: isLoss">
+        <p class="notice">事業所得が赤字です。白色申告・青色申告とも、第一表・第二表と一緒に第四表（損失申告用）も使います。青色申告なら純損失の繰越控除の対象になりますが、このツールは第四表と純損失の繰越しを扱っていません。</p>
+      </template>
+
+      <p class="notice">
+        実効税率 <!--@@:effectiveRate|percent(1)-->（合計所得金額に対する所得税＋復興特別所得税の割合）。<br>
+        このツールは事業所得だけの人の所得税の概算のみを扱います。住民税・事業税・消費税は含みません。外国税額控除・災害減免額・純損失の繰越控除は扱っていません。
+        税率表・控除額は <!--@@:yearLabel--> の値をコードに埋め込んでいるため、申告前に国税庁の最新情報で必ず確認してください。
+      </p>
+    </section>
+    </div>
+      <div class="step-nav">
+        <button data-wcs="onclick: prevStep">← 納めた税金</button>
+        <span class="spacer"></span>
+        
+      </div>
+    </template>
+
+    <template data-wcs="if: isNotFound">
+    <section class="card">
+      <h2>ページが見つかりません</h2>
+      <p class="hint">URL を確認するか、最初のステップからやり直してください。</p>
+      <div class="step-nav"><button class="primary" data-wcs="onclick: goHome">申告の種類へ</button></div>
+    </section>
+    </template>
+  </div>
+</main>
+
+<!-- この画面を、ブラウザの AI エージェントの道具にする（WebMCP） -->
+<script type="module" src="./mcp/webmcp.js"></script>
+</body>
+</html>
