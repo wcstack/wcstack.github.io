@@ -131,7 +131,7 @@ const refs = [
   ["frameworks.md", "Reference: wcs-* elements inside a React / Vue / Svelte / Solid app"],
   ["coming-from-react.md", "Reference: coming from React (where each construct goes, which habits bite and who says so)"],
   ["verification.md", "Reference: verifying a page (the lint, wcs-schema / wcs-tsc, the console, DevTools, tests, SSR)"],
-  ["versions.md", "Reference: a page pinned to an earlier release (5.2, 5.1, 5.0, 4.x)"],
+  ["versions.md", "Reference: a page pinned to an earlier release (5.3, 5.2, 5.1, 5.0, 4.x)"],
 ].map(([f, title]) =>
   `\n\n---\n\n# ${title}\n\n<!-- source: wcstack-skill/skills/wcstack-app/references/${f} -->\n\n`
   + readLf(path.join(skillBase, "references", f)),
