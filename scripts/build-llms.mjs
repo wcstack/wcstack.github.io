@@ -19,7 +19,7 @@ const wcstackDir = process.env.WCSTACK_DIR ?? path.resolve(siteRoot, "..", "wcst
 const skillDir = process.env.WCSTACK_SKILL_DIR ?? path.resolve(siteRoot, "..", "wcstack-skill");
 
 const CORE = ["state", "router", "signals"];
-const TOOLING = ["devtools", "autoloader", "server", "server-lite", "turbo", "lint", "vscode-wcs", "typescript", "testing"];
+const TOOLING = ["devtools", "autoloader", "server", "server-lite", "sync", "turbo", "lint", "vscode-wcs", "typescript", "testing"];
 const ENTRY = ["wcstack"];
 // mcp is private (not on npm), so the public index does not offer it.
 const SKIP = new Set(["poc-visual-editor", "mcp"]);
@@ -128,10 +128,11 @@ const refs = [
   ["forms.md", "Reference: forms (a page that is mostly a form)"],
   ["long-lists.md", "Reference: long lists (infinite scroll, rows, a window of rows, coming back)"],
   ["device-apis.md", "Reference: screen and sensor APIs (a tap, is it there, the iPhone, fullscreen, pickers)"],
+  ["shared-state.md", "Reference: a state shared through a server ($remote, @wcstack/sync)"],
   ["frameworks.md", "Reference: wcs-* elements inside a React / Vue / Svelte / Solid app"],
   ["coming-from-react.md", "Reference: coming from React (where each construct goes, which habits bite and who says so)"],
   ["verification.md", "Reference: verifying a page (the lint, wcs-schema / wcs-tsc, the console, DevTools, tests, SSR)"],
-  ["versions.md", "Reference: a page pinned to an earlier release (5.3, 5.2, 5.1, 5.0, 4.x)"],
+  ["versions.md", "Reference: a page pinned to an earlier release (5.4, 5.3, 5.2, 5.1, 5.0, 4.x)"],
 ].map(([f, title]) =>
   `\n\n---\n\n# ${title}\n\n<!-- source: wcstack-skill/skills/wcstack-app/references/${f} -->\n\n`
   + readLf(path.join(skillBase, "references", f)),
