@@ -5,12 +5,12 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@wcstack/fetch": "^5.5.0",
-    "@wcstack/router": "^5.5.0",
-    "@wcstack/server": "^5.5.0",
-    "@wcstack/state": "^5.5.0",
-    "@wcstack/storage": "^5.5.0",
-    "@wcstack/testing": "^5.5.0",
+    "@wcstack/fetch": "^5.6.0",
+    "@wcstack/router": "^5.6.0",
+    "@wcstack/server": "^5.6.0",
+    "@wcstack/state": "^5.6.0",
+    "@wcstack/storage": "^5.6.0",
+    "@wcstack/testing": "^5.6.0",
     "happy-dom": "^21.0.1",
     "vitest": "^5.0.4"
   }
