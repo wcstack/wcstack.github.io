@@ -132,7 +132,7 @@ const refs = [
   ["frameworks.md", "Reference: wcs-* elements inside a React / Vue / Svelte / Solid app"],
   ["coming-from-react.md", "Reference: coming from React (where each construct goes, which habits bite and who says so)"],
   ["verification.md", "Reference: verifying a page (the lint, wcs-schema / wcs-tsc, the console, DevTools, tests, SSR)"],
-  ["versions.md", "Reference: a page pinned to an earlier release (5.4, 5.3, 5.2, 5.1, 5.0, 4.x)"],
+  ["versions.md", "Reference: a page pinned to an earlier release (5.5, 5.4, 5.3, 5.2, 5.1, 5.0, 4.x)"],
 ].map(([f, title]) =>
   `\n\n---\n\n# ${title}\n\n<!-- source: wcstack-skill/skills/wcstack-app/references/${f} -->\n\n`
   + readLf(path.join(skillBase, "references", f)),
@@ -145,9 +145,9 @@ const full = `# wcstack — complete authoring guide for LLMs
 > silent failures with each area's pitfalls. Generated from the wcstack-app skill (github.com/wcstack/wcstack-skill),
 > whose content is verified against the wcstack monorepo at ${tag}.
 
-Note: the guide below refers to eleven reference files (references/state-binding.md,
+Note: the guide below refers to twelve reference files (references/state-binding.md,
 router-and-scaffold.md, io-node-catalog.md, islands.md, forms.md, long-lists.md, device-apis.md,
-frameworks.md, coming-from-react.md, verification.md, versions.md). All eleven are included
+shared-state.md, frameworks.md, coming-from-react.md, verification.md, versions.md). All twelve are included
 IN THIS FILE after the main guide — no external fetches are needed.
 
 ---
